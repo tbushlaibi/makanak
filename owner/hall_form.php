@@ -25,6 +25,7 @@ foreach ($all_occasions as $o) {
 $hall = false;
 $name = $governorate = $area = $capacity = $price = $description = "";
 $venue_type = 'Events Hall';
+$phone = $map_url = "";
 $facilities = [];
 $occasions  = [];
 $message    = "";
@@ -56,6 +57,8 @@ if ($editing) {
     $price       = $hall['price'];
     $description = $hall['description'];
     $venue_type  = $hall['venue_type'];
+    $phone       = $hall['phone'] ?? '';
+    $map_url     = $hall['map_url'] ?? '';
 
     $stmt = $conn->prepare("SELECT facility_id FROM hall_facilities WHERE hall_id = ?");
     $stmt->execute([$hall['id']]);
@@ -79,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $price       = trim($_POST['price'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $venue_type  = $_POST['venue_type'] ?? '';
+    $phone       = trim($_POST['phone'] ?? '');
+    $map_url     = trim($_POST['map_url'] ?? '');
     $facilities  = $_POST['facilities'] ?? [];
     $occasions   = $_POST['occasions'] ?? [];
     if (!is_array($facilities)) { $facilities = []; }
@@ -110,6 +115,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!preg_match('/^[0-9]{1,7}(\.[0-9]{1,3})?$/', $price) || $price <= 0) {
         $flag = false;
         $message .= "Price must be a positive amount in BHD with up to 3 decimals.<br/>";
+    }
+    // Phone (optional): a Bahrain number with 8 digits, optionally starting
+    // with +973 or 973. Spaces are allowed. It is saved as +973 1234 5678.
+    if ($phone != '') {
+        $digits = str_replace(' ', '', $phone);
+        if (preg_match('/^(\+973|973)?([0-9]{8})$/', $digits, $match)) {
+            $phone = '+973 ' . substr($match[2], 0, 4) . ' ' . substr($match[2], 4);
+        } else {
+            $flag = false;
+            $message .= "Phone must be a Bahrain number with 8 digits, e.g. 1712 3456 or +973 1712 3456.<br/>";
+        }
+    }
+    // Google Maps link (optional): must be a real link to Google Maps
+    if ($map_url != '') {
+        $parts = parse_url($map_url);
+        $host  = strtolower($parts['host'] ?? '');
+        $path  = $parts['path'] ?? '';
+        $ok = filter_var($map_url, FILTER_VALIDATE_URL)
+              && strlen($map_url) <= 500
+              && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'])
+              && (in_array($host, ['maps.app.goo.gl', 'goo.gl', 'maps.google.com'])
+                  || ($host == 'www.google.com' && strpos($path, '/maps') === 0));
+        if (!$ok) {
+            $flag = false;
+            $message .= "Please paste a Google Maps link.<br/>";
+        }
     }
     if (mb_strlen($description) > 2000) {
         $flag = false;
@@ -183,9 +214,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $image  = $new_image ? $new_image : $hall['image'];
 
             $stmt = $conn->prepare("UPDATE halls SET name = ?, governorate = ?, area = ?, venue_type = ?, capacity = ?, price = ?,
-                                    description = ?, image = ?, status = ?
+                                    phone = ?, map_url = ?, description = ?, image = ?, status = ?
                                     WHERE id = ? AND owner_id = ?");
-            $stmt->execute([$name, $governorate, $area, $venue_type, $capacity, $price, $description, $image, $status, $hall['id'], $owner_id]);
+            $stmt->execute([$name, $governorate, $area, $venue_type, $capacity, $price, $phone ?: null, $map_url ?: null, $description, $image, $status, $hall['id'], $owner_id]);
             $hall_id = $hall['id'];
 
             // Delete the old picture file when it was replaced
@@ -197,9 +228,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 : "Hall updated.");
         } else {
             // New halls start as "pending" until an admin approves them
-            $stmt = $conn->prepare("INSERT INTO halls (owner_id, name, governorate, area, venue_type, capacity, price, description, image, status)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
-            $stmt->execute([$owner_id, $name, $governorate, $area, $venue_type, $capacity, $price, $description, $new_image]);
+            $stmt = $conn->prepare("INSERT INTO halls (owner_id, name, governorate, area, venue_type, capacity, price, phone, map_url, description, image, status)
+                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
+            $stmt->execute([$owner_id, $name, $governorate, $area, $venue_type, $capacity, $price, $phone ?: null, $map_url ?: null, $description, $new_image]);
             $hall_id = $conn->lastInsertId();
             set_flash("Hall added. It will appear on the website after an admin approves it.");
         }
@@ -266,6 +297,12 @@ include '../includes/header.php';
 
         <label for="price">Price per slot, Morning or Evening (BHD). A full day costs 1.5 &times; this price.</label>
         <input type="number" id="price" name="price" value="<?= e($price) ?>" min="0.001" step="0.001" required>
+
+        <label for="phone">Hall phone (optional)</label>
+        <input type="tel" id="phone" name="phone" value="<?= e($phone) ?>" maxlength="20" placeholder="+973 1712 3456">
+
+        <label for="map_url">Google Maps link (optional)</label>
+        <input type="url" id="map_url" name="map_url" value="<?= e($map_url) ?>" maxlength="500" placeholder="https://maps.app.goo.gl/...">
 
         <label for="description">Description</label>
         <textarea id="description" name="description" rows="4" maxlength="2000"><?= e($description) ?></textarea>

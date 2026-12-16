@@ -42,6 +42,8 @@ CREATE TABLE halls (
     capacity     INT NOT NULL,
     price        DECIMAL(10,3) NOT NULL,          -- price per slot in BHD (full day = price x 1.5)
     venue_type   ENUM('Events Hall','Community Hall','Multipurpose Hall','Condolence Hall') NOT NULL DEFAULT 'Events Hall',
+    phone        VARCHAR(20)  DEFAULT NULL,       -- hall phone, e.g. +973 1712 3456 (optional)
+    map_url      VARCHAR(500) DEFAULT NULL,       -- link to the hall's Google Maps listing (optional)
     description  TEXT,
     image        VARCHAR(255) DEFAULT NULL,       -- file name inside the uploads/ folder
     status       ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
@@ -169,6 +171,19 @@ INSERT INTO halls (owner_id, name, governorate, area, capacity, price, descripti
 UPDATE halls SET venue_type = 'Multipurpose Hall' WHERE id IN (5, 7);
 UPDATE halls SET venue_type = 'Community Hall'    WHERE id IN (8, 10);
 UPDATE halls SET venue_type = 'Condolence Hall'   WHERE id = 9;
+
+-- Phone numbers and map links, both taken from each hall's Google Maps listing.
+-- Halls 5, 7 and 8 show no phone number on Google Maps, so their phone stays NULL.
+UPDATE halls SET phone = '+973 3903 7990', map_url = 'https://maps.google.com/?cid=3594214859724216403'  WHERE id = 1;
+UPDATE halls SET phone = '+973 3200 1137', map_url = 'https://maps.google.com/?cid=3985018892558685943'  WHERE id = 2;
+UPDATE halls SET phone = '+973 3945 2227', map_url = 'https://maps.google.com/?cid=1586300917959800205'  WHERE id = 3;
+UPDATE halls SET phone = '+973 6666 2111', map_url = 'https://maps.google.com/?cid=14631945038150248201' WHERE id = 4;
+UPDATE halls SET phone = NULL,             map_url = 'https://maps.google.com/?cid=11156664565821994254' WHERE id = 5;
+UPDATE halls SET phone = '+973 3230 0996', map_url = 'https://maps.google.com/?cid=18341627260284443611' WHERE id = 6;
+UPDATE halls SET phone = NULL,             map_url = 'https://maps.google.com/?cid=16561543538063358209' WHERE id = 7;
+UPDATE halls SET phone = NULL,             map_url = 'https://maps.google.com/?cid=3551015612503881459'  WHERE id = 8;
+UPDATE halls SET phone = '+973 6699 3388', map_url = 'https://maps.google.com/?cid=1345574837797583994'  WHERE id = 9;
+UPDATE halls SET phone = '+973 3392 8589', map_url = 'https://maps.google.com/?cid=15797109503864906510' WHERE id = 10;
 
 -- Facility ids: 1 Parking, 2 Air Conditioning, 3 Catering, 4 Stage,
 -- 5 Sound System, 6 Separate Ladies Section, 7 Prayer Room, 8 Wheelchair Access

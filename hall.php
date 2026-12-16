@@ -3,6 +3,7 @@
 include 'includes/connect.php';
 include 'includes/auth.php';
 include 'includes/booking_rules.php';
+include 'includes/icons.php';
 
 $hall  = false;
 $today = date('Y-m-d');
@@ -10,10 +11,8 @@ $today = date('Y-m-d');
 // ---------- 1. Load the hall ----------
 $id = $_GET['id'] ?? '';
 if (ctype_digit($id)) {
-    $stmt = $conn->prepare("SELECT halls.*, users.full_name AS owner_name, users.phone AS owner_phone
-                            FROM halls
-                            INNER JOIN users ON halls.owner_id = users.id
-                            WHERE halls.id = ?");
+    // The owner's name and phone are not loaded: the public page only shows the hall's own phone
+    $stmt = $conn->prepare("SELECT * FROM halls WHERE id = ?");
     $stmt->execute([$id]);
     $hall = $stmt->fetch(PDO::FETCH_ASSOC);
 }
@@ -235,7 +234,17 @@ include 'includes/header.php';
             <?php endforeach; ?>
         </ul>
 
-        <p><strong>Contact:</strong> <?= e($hall['owner_name']) ?>, <?= e($hall['owner_phone']) ?></p>
+        <div class="contact-links">
+            <?php if ($hall['phone']): ?>
+                <!-- tel: links open the phone app on mobiles (spaces removed from the number) -->
+                <a class="btn btn-light btn-small" href="tel:<?= e(str_replace(' ', '', $hall['phone'])) ?>"><?= icon('phone') ?> <?= e($hall['phone']) ?></a>
+            <?php else: ?>
+                <span class="muted"><?= icon('phone') ?> Phone not listed</span>
+            <?php endif; ?>
+            <?php if ($hall['map_url']): ?>
+                <a class="btn btn-light btn-small" href="<?= e($hall['map_url']) ?>" target="_blank" rel="noopener"><?= icon('map') ?> View on Google Maps</a>
+            <?php endif; ?>
+        </div>
     </div>
 </section>
 

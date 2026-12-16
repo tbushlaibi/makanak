@@ -579,3 +579,8 @@ th {
         flex-direction: column;
     }
 }
+
+/* Hall phone and Google Maps buttons */
+.icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex-shrink: 0; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.contact-links .btn, .contact-links span { display: inline-flex; align-items: center; gap: 6px; }
