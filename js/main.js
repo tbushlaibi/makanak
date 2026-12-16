@@ -67,3 +67,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Menu button on small screens: shows or hides the navigation links
+document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('menu-toggle');
+    const header = document.getElementById('site-header');
+    if (toggle && header) {
+        toggle.addEventListener('click', () => {
+            const open = header.classList.toggle('nav-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+});
+
+// Facilities dropdown on the home page: show how many boxes are ticked,
+// e.g. "Facilities (2)", and close the panel when the user clicks outside it
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('details.dropdown').forEach(dropdown => {
+        const summary = dropdown.querySelector('summary');
+
+        dropdown.addEventListener('change', () => {
+            const ticked = dropdown.querySelectorAll('input:checked').length;
+            summary.firstChild.textContent = 'Facilities' + (ticked > 0 ? ' (' + ticked + ')' : '') + ' ';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (dropdown.open && !dropdown.contains(e.target)) {
+                dropdown.open = false;
+            }
+        });
+    });
+});

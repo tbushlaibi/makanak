@@ -3,7 +3,6 @@
 include 'includes/connect.php';
 include 'includes/auth.php';
 include 'includes/booking_rules.php';
-include 'includes/icons.php';
 
 $hall  = false;
 $today = date('Y-m-d');
