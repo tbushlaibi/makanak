@@ -16,18 +16,26 @@ Makanak is a web platform for finding and booking halls in Bahrain for weddings,
    git clone https://github.com/tbushlaibi/makanak.git
    ```
 3. Open <http://localhost/phpmyadmin> → **Import** → choose `database/makanak.sql` → **Import**.
-   This creates the `makanak` database with test data.
+   This creates the `makanak` database with test data. (Or from a terminal: `C:\xampp\mysql\bin\mysql.exe -u root < database\makanak.sql`)
 4. Open <http://localhost/makanak>.
+
+Importing the file again resets the database to the starting test data.
 
 ### Test accounts
 
 All test accounts use the password **`Password123`** (local testing only).
 
-| Role     | Email                 |
-|----------|-----------------------|
-| Admin    | admin@makanak.bh      |
-| Owner    | owner@makanak.bh      |
-| Customer | customer@makanak.bh   |
+| Role     | Name              | Email                 | Notes |
+|----------|-------------------|-----------------------|-------|
+| Admin    | Site Admin        | admin@makanak.bh      | The only admin. Admins cannot register, they come from the SQL file. |
+| Owner    | Ahmed Owner       | owner@makanak.bh      | 6 halls, including the pending *Riffa Majlis* |
+| Owner    | Yousif Al Mahmood | owner2@makanak.bh     | 6 halls, including the rejected *Zallaq Beach Hall* |
+| Customer | Fatima Customer   | customer@makanak.bh   | Has bookings in every status |
+| Customer | Ali Hasan         | ali@makanak.bh        | |
+| Customer | Noora Ahmed       | noora@makanak.bh      | |
+| Customer | Hussain Jaffar    | hussain@makanak.bh    | |
+
+The test data covers December 2026 to February 2027: 10 approved halls in all 4 governorates, 1 pending and 1 rejected hall, bookings in every status (pending, accepted, rejected, cancelled) and some blocked dates.
 
 ---
 
@@ -35,23 +43,39 @@ All test accounts use the password **`Password123`** (local testing only).
 
 ```
 makanak/
-├── index.php            Home page: browse, search and filter halls
-├── register.php         Sign up (customer or hall owner)
-├── login.php            Log in (redirects by role)
-├── logout.php           Log out
+├── index.php              Home page: search, filter and sort approved halls
+├── hall.php               Hall details, month calendar and booking form
+├── profile.php            Edit name/phone and change password (all roles)
+├── register.php           Sign up (customer or hall owner)
+├── login.php              Log in (redirects by role)
+├── logout.php             Log out
+├── api/
+│   └── availability.php   JSON: which slots of a hall are taken on a date
+├── customer/
+│   └── dashboard.php      My bookings + cancel
+├── owner/
+│   ├── dashboard.php      My halls (view, edit, delete, blocked dates) + pending requests
+│   ├── hall_form.php      Add / edit a hall with facilities, occasions and a picture
+│   ├── delete_hall.php    Deletes a hall (POST only)
+│   ├── bookings.php       All requests for my halls, accept / reject, status filter
+│   └── blocked_dates.php  Close or re-open days for one hall
+├── admin/
+│   ├── dashboard.php      Statistics + approve / reject pending halls
+│   ├── halls.php          All halls: search, status filter, view, delete
+│   ├── users.php          All users: role filter, search, delete
+│   └── bookings.php       All bookings (read only) with status filter
 ├── includes/
-│   ├── connect.php      PDO database connection
-│   ├── auth.php         Sessions, require_role(), e() for safe output
-│   ├── header.php       Shared header + navigation
-│   └── footer.php       Shared footer
-├── customer/            Pages only customers can open
-├── owner/               Pages only hall owners can open
-├── admin/               Pages only admins can open
-├── css/style.css        All styles (flexbox + media queries)
-├── js/main.js           Client-side form validation
-├── img/                 Site images
-├── uploads/             Hall pictures uploaded by owners (not tracked by git)
-└── database/makanak.sql Database schema + test data
+│   ├── connect.php        PDO database connection
+│   ├── auth.php           Sessions, require_role(), e(), set_flash() / show_flash()
+│   ├── header.php         Shared header + navigation for each role
+│   └── footer.php         Shared footer
+├── css/style.css          All styles (flexbox + media queries)
+├── js/main.js             Client-side form validation for every form
+├── js/booking.js          fetch() availability check on the booking form
+├── img/placeholder.svg    Picture shown when a hall has no photo
+├── uploads/               Hall pictures uploaded by owners (not tracked by git)
+├── database/makanak.sql   Database schema + test data
+└── docs/                  Notes for the report (database and architecture)
 ```
 
 ---
@@ -69,43 +93,46 @@ makanak/
 | `bookings`        | A customer's request for a hall on a date/slot  | users 1 : N bookings, halls 1 : N bookings |
 | `blocked_dates`   | Days the owner marks as unavailable             | halls 1 : N blocked_dates    |
 
-Indexes are added on the columns used for searching and filtering (`governorate`, `price`, `capacity`, `status`) and on `bookings(hall_id, event_date)` for the calendar.
+Indexes are added on the columns used for searching and filtering (`governorate`, `price`, `capacity`, `status`) and on `bookings(hall_id, event_date)` for the calendar. More detail (keys, ER cardinalities, normalization) is in [`docs/database.md`](docs/database.md).
 
 ---
 
 ## 4. Project requirements checklist
 
-| Requirement                     | Status | Where |
-|---------------------------------|--------|-------|
-| User registration               | ✅ | `register.php` |
-| User login / logout             | ✅ | `login.php`, `logout.php` |
-| Read (display data)             | ✅ | `index.php`, dashboards |
-| Insert                          | 🔲 | Add hall, make booking |
-| Update                          | 🔲 | Edit hall, accept/reject booking, approve hall |
-| Delete                          | 🔲 | Delete hall, cancel booking, remove user |
-| Form validation & errors        | ✅ | PHP checks + `js/main.js` |
-| Session management              | ✅ | `includes/auth.php` |
-| Role-based access               | ✅ | `require_role()` on every dashboard |
-| Search & filter                 | ✅ | `index.php` (more filters to add: facilities, occasion) |
-| Responsive design               | ✅ | `css/style.css` (480px / 768px breakpoints) |
-| Indexing                        | ✅ | `database/makanak.sql` |
-| Password hashing                | ✅ | `password_hash()` / `password_verify()` |
-| SQL injection prevention        | ✅ | PDO prepared statements everywhere |
-| Availability calendar           | 🔲 | `hall.php` |
-| Documentation + ER diagram      | 🔲 | Report |
-| Video demo                      | 🔲 | – |
-
-### Pages still to build
-
-- `hall.php` – hall details, availability calendar (month table), booking form
-- `owner/hall_form.php` – add / edit a hall with facilities, occasions and a picture
-- `owner/` – accept / reject a booking, block dates, delete a hall
-- `customer/` – cancel a pending booking
-- `admin/` – approve / reject halls, `users.php` to manage users
+| Requirement | Status | Where |
+|---|---|---|
+| User registration | ✅ | `register.php` (customer or owner, never admin) |
+| User login / logout | ✅ | `login.php`, `logout.php` |
+| **Insert** | ✅ | `register.php`, `owner/hall_form.php` (add hall), `hall.php` (booking), `owner/blocked_dates.php` (block date) |
+| **Read** | ✅ | `index.php`, `hall.php`, all dashboards, `admin/halls.php`, `admin/users.php`, `admin/bookings.php` |
+| **Update** | ✅ | `owner/hall_form.php` (edit hall), `profile.php`, `owner/bookings.php` (accept/reject), `admin/dashboard.php` (approve/reject hall), `customer/dashboard.php` (cancel booking) |
+| **Delete** | ✅ | `owner/delete_hall.php`, `owner/blocked_dates.php` (unblock), `admin/halls.php`, `admin/users.php` |
+| Form validation & error handling | ✅ | PHP `$flag` / `$message` on every form + `js/main.js`; friendly "not found" pages for bad ids |
+| Session management | ✅ | `includes/auth.php`, flash messages, `session_regenerate_id()` in `login.php` |
+| Role-based access control | ✅ | `require_role()` on every protected page; ownership checks inside the SQL |
+| Search & filter | ✅ | `index.php` (name/area, governorate, price, guests, occasion, facilities, sort), `admin/halls.php`, `admin/users.php`, `owner/bookings.php`, `admin/bookings.php` |
+| Responsive design | ✅ | `css/style.css` (480px / 768px breakpoints), tested at 375, 768 and 1280 px |
+| Scalability & optimization | ✅ | Indexes in `database/makanak.sql`, `LIMIT` on lists, JOINs and `GROUP BY` instead of queries in loops |
+| Security | ✅ | `password_hash()`, prepared statements everywhere, `e()` on output, POST for changes, ownership checks, safe image upload (`getimagesize()`, size limit, random file name) |
+| AJAX (fetch + JSON) | ✅ | `api/availability.php` + `js/booking.js` |
+| Availability calendar | ✅ | `hall.php` |
 
 ---
 
-## 5. How we work as a team
+## 5. How to demo (order for the video)
+
+1. **Visitor** – open the home page. Search "Saar", then filter by governorate, occasion and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
+2. **Register** – create a new customer account. Show a validation error first (short phone, passwords not matching), then register and log in.
+3. **Customer** – open *Al Nakheel Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: the Evening slot is disabled (fetch check). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
+4. **Owner** (`owner@makanak.bh`) – **Add a new hall** with a picture: it shows as *pending*. Edit it. Open **Blocked dates** for *Al Nakheel Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall.
+5. **Admin** (`admin@makanak.bh`) – dashboard statistics. **Approve** the new hall, then show it on the home page. **Reject** *Riffa Majlis*. In **Halls** search and filter by status. In **Users** filter by role, search "noora", delete a customer, and show there is no Delete button for the admin. Open **Bookings** and filter by status.
+6. **Security** – while logged in as a customer, open `/makanak/admin/users.php` (no permission). Log out and open `/makanak/owner/dashboard.php` (sent to login). Search for `' OR 1=1 --` on the home page (no results, no error).
+
+Re-import `database/makanak.sql` before recording so the data is fresh.
+
+---
+
+## 6. How we work as a team
 
 1. **Always pull before you start:** `git pull`
 2. Work on your own branch:
@@ -119,7 +146,7 @@ Indexes are added on the columns used for searching and filtering (`governorate`
    git push -u origin feature/booking
    ```
 4. Open a **Pull Request** on GitHub and ask a teammate to review it before merging into `main`.
-5. **If you change the database**, export it from phpMyAdmin (Export → SQL) and replace `database/makanak.sql` in the same commit, so everyone can re-import it.
+5. **If you change the database**, update `database/makanak.sql` in the same commit, so everyone can re-import it.
 
 ### Coding rules (same style as the lectures)
 
@@ -129,4 +156,5 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 - Validate with `$flag` / `$message` and show the message above the form.
 - Print user data with `e($value)` to prevent XSS.
 - Use `POST` for insert/update/delete and `GET` for search, then `header("Location: ...")` after saving.
+- Show one-time messages after a redirect with `set_flash()` / `show_flash()`.
 - Protect pages with `require_role(['owner'])`, etc.
