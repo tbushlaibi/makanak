@@ -1,6 +1,7 @@
 // booking.js - Checks availability with fetch() when the customer picks a date
 // on the hall page. It asks api/availability.php which slots are taken and
-// disables them in the form. The server checks everything again on submit.
+// disables them in the form. It also shows the total price for the chosen slot.
+// The server checks everything again (and works out the real price) on submit.
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('booking-form');
@@ -12,7 +13,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const slotSelect = document.getElementById('time_slot');
     const submitBtn  = document.getElementById('booking-submit');
     const messageDiv = document.getElementById('availability-message');
+    const totalText  = document.getElementById('total-price');
     const hallId     = form.dataset.hallId;
+    const price      = parseFloat(form.dataset.price);        // per slot
+    const multiplier = parseFloat(form.dataset.multiplier);   // for Full Day
+
+    // Show the total price for the chosen slot under the form
+    function updateTotal() {
+        const slot = slotSelect.value;
+        if (slot === '') {
+            totalText.textContent = 'Total: choose a time slot';
+        } else if (slot === 'Full Day') {
+            totalText.textContent = 'Total: ' + (price * multiplier).toFixed(3) + ' BHD (full day, ' + multiplier + '\u00d7 price)';
+        } else {
+            totalText.textContent = 'Total: ' + price.toFixed(3) + ' BHD (' + slot.toLowerCase() + ' slot)';
+        }
+    }
 
     // Show a short message under the date field
     function showMessage(text, isError) {
@@ -74,15 +90,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 // If the chosen slot is now disabled, clear the choice
                 if (slotSelect.selectedOptions[0] && slotSelect.selectedOptions[0].disabled) {
                     slotSelect.value = '';
+                    updateTotal();
                 }
 
-                if (result.taken.length === 2) {
+                // The slots that are still free (Morning, Evening, Full Day)
+                const free = [];
+                slotSelect.querySelectorAll('option').forEach(option => {
+                    if (option.value !== '' && !option.disabled) {
+                        free.push(option.value);
+                    }
+                });
+
+                if (free.length === 0) {
                     submitBtn.disabled = true;
-                    showMessage('Both slots are taken on this date. Please choose another day.', true);
-                } else if (result.taken.length === 1) {
-                    showMessage('The ' + result.taken[0] + ' slot is taken. The other slot is free.', false);
+                    showMessage('This date is fully booked. Please choose another day.', true);
+                } else if (result.taken.length > 0) {
+                    showMessage('Taken: ' + result.taken.join(', ') + '. Still free: ' + free.join(', ') + '.', false);
                 } else {
-                    showMessage('Both Morning and Evening are free on this date.', false);
+                    showMessage('Morning, Evening and Full Day are all free on this date.', false);
                 }
             })
             .catch(err => {
@@ -92,6 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     dateInput.addEventListener('change', checkAvailability);
+    slotSelect.addEventListener('change', updateTotal);
+    updateTotal();
 
     // Check again if the page was reloaded with a date already filled in
     if (dateInput.value !== '') {

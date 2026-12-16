@@ -2,6 +2,7 @@
 // owner/bookings.php - All booking requests for the owner's halls, with Accept / Reject
 include '../includes/connect.php';
 include '../includes/auth.php';
+include '../includes/booking_rules.php';
 require_role(['owner']);
 
 $owner_id = $_SESSION['user_id'];
@@ -29,29 +30,40 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['booking_id'], $_POST['
         $stmt->execute([$booking['id']]);
         set_flash("The request was rejected.");
     } elseif ($_POST['action'] == 'accept') {
-        // Refuse if this hall, date and slot already has an accepted booking
-        $stmt = $conn->prepare("SELECT id FROM bookings
-                                WHERE hall_id = ? AND event_date = ? AND time_slot = ? AND status = 'accepted'");
-        $stmt->execute([$booking['hall_id'], $booking['event_date'], $booking['time_slot']]);
+        // The other bookings on the same day whose slot clashes with this one
+        // (same slot, or one of them is Full Day - see includes/booking_rules.php)
+        $accepted_clash = false;
+        $pending_clash  = [];
+        foreach (bookings_on_day($conn, $booking['hall_id'], $booking['event_date']) as $other) {
+            if ($other['id'] == $booking['id'] || !slots_clash($booking['time_slot'], $other['time_slot'])) {
+                continue;
+            }
+            if ($other['status'] == 'accepted') {
+                $accepted_clash = true;
+            } else {
+                $pending_clash[] = $other['id'];
+            }
+        }
 
-        if ($stmt->fetch()) {
-            set_flash("Cannot accept: another booking is already accepted for this date and slot.", 'error');
+        if ($accepted_clash) {
+            set_flash("Cannot accept: another booking that uses this time is already accepted for this date.", 'error');
         } elseif ($booking['event_date'] <= $today) {
             set_flash("Cannot accept: the date of this request has already passed.", 'error');
         } else {
             $stmt = $conn->prepare("UPDATE bookings SET status = 'accepted' WHERE id = ?");
             $stmt->execute([$booking['id']]);
 
-            // Reject the other pending requests for the same hall, date and slot
-            $stmt = $conn->prepare("UPDATE bookings SET status = 'rejected'
-                                    WHERE hall_id = ? AND event_date = ? AND time_slot = ?
-                                    AND status = 'pending' AND id <> ?");
-            $stmt->execute([$booking['hall_id'], $booking['event_date'], $booking['time_slot'], $booking['id']]);
-            $auto_rejected = $stmt->rowCount();
+            // Reject the other pending requests that clash with the accepted one
+            $auto_rejected = 0;
+            $stmt = $conn->prepare("UPDATE bookings SET status = 'rejected' WHERE id = ? AND status = 'pending'");
+            foreach ($pending_clash as $other_id) {
+                $stmt->execute([$other_id]);
+                $auto_rejected += $stmt->rowCount();
+            }
 
             $text = "The request was accepted.";
             if ($auto_rejected > 0) {
-                $text .= " $auto_rejected other request(s) for the same date and slot were rejected automatically.";
+                $text .= " $auto_rejected other request(s) for the same date and time were rejected automatically.";
             }
             set_flash($text);
         }
@@ -104,7 +116,7 @@ include '../includes/header.php';
     <div class="table-wrap">
     <table>
         <thead>
-            <tr><th>Hall</th><th>Customer</th><th>Phone</th><th>Date</th><th>Slot</th><th>Occasion</th><th>Guests</th><th>Notes</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Hall</th><th>Customer</th><th>Phone</th><th>Date</th><th>Slot</th><th>Occasion</th><th>Guests</th><th>Total (BHD)</th><th>Notes</th><th>Status</th><th>Action</th></tr>
         </thead>
         <tbody>
         <?php foreach ($bookings as $b): ?>
@@ -116,6 +128,7 @@ include '../includes/header.php';
                 <td><?= e($b['time_slot']) ?></td>
                 <td><?= e($b['occasion_name']) ?></td>
                 <td><?= (int)$b['guests'] ?></td>
+                <td><?= number_format($b['total_price'], 3) ?></td>
                 <td><?= e($b['notes']) ?></td>
                 <td><span class="badge badge-<?= e($b['status']) ?>"><?= e($b['status']) ?></span></td>
                 <td>

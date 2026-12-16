@@ -34,7 +34,7 @@ A hall that an owner lists on the site.
 | `governorate` | ENUM('Capital','Muharraq','Northern','Southern') | index | |
 | `area` | VARCHAR(100) | | e.g. Saar, Riffa |
 | `capacity` | INT | index | Maximum guests |
-| `price` | DECIMAL(10,3) | index | BHD per booking (3 decimals like the Bahraini dinar) |
+| `price` | DECIMAL(10,3) | index | BHD per slot (Morning or Evening), 3 decimals like the Bahraini dinar. A full day costs `price × 1.5` |
 | `description` | TEXT | | |
 | `image` | VARCHAR(255) | | File name inside `uploads/`, or NULL |
 | `status` | ENUM('pending','approved','rejected') | index | New halls start as `pending` |
@@ -82,13 +82,22 @@ A customer's request to book a hall on one date and slot.
 | `customer_id` | INT | FK → `users.id` | ON DELETE CASCADE |
 | `occasion_id` | INT | FK → `occasion_types.id` | |
 | `event_date` | DATE | index (with `hall_id`) | |
-| `time_slot` | ENUM('Morning','Evening') | | |
+| `time_slot` | ENUM('Morning','Evening','Full Day') | | A Full Day uses both the Morning and the Evening |
 | `guests` | INT | | 1 to the hall's capacity (checked in PHP) |
 | `notes` | TEXT | | Optional, max 500 characters |
+| `total_price` | DECIMAL(10,3) NOT NULL | | Worked out by PHP when the booking is made: the hall price, or price × `FULL_DAY_MULTIPLIER` (1.5) for a Full Day |
 | `status` | ENUM('pending','accepted','rejected','cancelled') | | Default `pending` |
 | `created_at` | TIMESTAMP | | When the request was sent |
 
-Rule (checked in PHP): a hall can have at most one *accepted* booking for each date and slot.
+Clash rule (checked in PHP): two bookings of the same hall on the same date **clash** if they have the same slot, or if one of them is `Full Day`. Morning and Evening do not clash with each other.
+
+| New request | Morning booked | Evening booked | Full Day booked |
+|---|---|---|---|
+| Morning | clash | ok | clash |
+| Evening | ok | clash | clash |
+| Full Day | clash | clash | clash |
+
+The rule is written once, in `slots_clash()` in `includes/booking_rules.php`, and used by the booking form (`hall.php`), the calendar, the availability API and the owner's Accept button. A pending or accepted booking holds its slot; when the owner accepts a booking, every pending booking that clashes with it is rejected automatically.
 
 ### `blocked_dates`
 Days an owner closes a hall.
@@ -120,7 +129,7 @@ Days an owner closes a hall.
 | HALL | Strong | `id` | name, governorate, area, capacity, price, description, image, status, created_at |
 | FACILITY | Strong | `id` | name |
 | OCCASION_TYPE | Strong | `id` | name |
-| BOOKING | Associative entity (diamond inside a rectangle) | `id` | event_date, time_slot, guests, notes, status, created_at |
+| BOOKING | Associative entity (diamond inside a rectangle) | `id` | event_date, time_slot, guests, notes, total_price, status, created_at |
 | BLOCKED_DATE | Weak (double rectangle) | partial key `blocked_date` (dashed underline) | – |
 
 Derived attributes you can show with a dashed oval (they are calculated by queries, not stored): number of pending requests of a hall, number of halls / bookings of a user.
@@ -160,6 +169,7 @@ If we stored the facility name in `hall_facilities`, it would depend only on `fa
 Non-key columns depend only on the key of their own table:
 
 - `bookings` stores `hall_id` and `customer_id`, not the hall name, the customer name or the owner's phone. Those depend on the hall / customer, not on the booking, so they are read with a JOIN.
+- `bookings.total_price` looks like a copy of `halls.price`, but it is not a transitive dependency: it is the price **at the time of booking** (and × 1.5 for a full day). If the owner changes the hall price later, old bookings must keep the price the customer agreed to, so it has to be stored in the booking.
 - `halls` stores `owner_id`, not the owner's name or phone (they would depend on `owner_id`, which depends on the hall's `id`).
 - Occasion and facility names are stored once in their own tables.
 

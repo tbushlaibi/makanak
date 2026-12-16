@@ -1,10 +1,13 @@
 <?php
-// api/availability.php - Returns which slots of a hall are taken on one day (JSON)
+// api/availability.php - Returns which slots of a hall cannot be booked on one day (JSON)
 // Used by js/booking.js when the customer changes the date in the booking form.
 // Example:  api/availability.php?hall_id=1&date=2027-01-15
-// Answer:   {"status":"success","taken":["Evening"],"blocked":false}
+// Answer:   {"status":"success","taken":["Evening","Full Day"],"blocked":false}
+// A slot is "taken" when it clashes with a pending or accepted booking:
+// e.g. a Morning booking makes Morning and Full Day taken.
 include '../includes/connect.php';
 include '../includes/auth.php';
+include '../includes/booking_rules.php';
 
 header('Content-Type: application/json');
 
@@ -22,14 +25,18 @@ if (count($parts) != 3 || !checkdate((int)$parts[1], (int)$parts[2], (int)$parts
     exit;
 }
 
-// Slots that already have a pending or accepted booking
-$stmt = $conn->prepare("SELECT DISTINCT time_slot FROM bookings
-                        WHERE hall_id = ? AND event_date = ?
-                        AND status IN ('pending', 'accepted')");
-$stmt->execute([$hall_id, $date]);
+// Bookings that already hold a slot on this day
+$day_bookings = bookings_on_day($conn, $hall_id, $date);
+
+// A slot is taken if it clashes with any of these bookings
 $taken = [];
-foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-    $taken[] = $row['time_slot'];
+foreach ($all_slots as $slot) {
+    foreach ($day_bookings as $b) {
+        if (slots_clash($slot, $b['time_slot'])) {
+            $taken[] = $slot;
+            break;
+        }
+    }
 }
 
 // Is the whole day closed by the owner?

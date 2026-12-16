@@ -50,7 +50,7 @@ makanak/
 ├── login.php              Log in (redirects by role)
 ├── logout.php             Log out
 ├── api/
-│   └── availability.php   JSON: which slots of a hall are taken on a date
+│   └── availability.php   JSON: which slots of a hall are taken on a date (Morning / Evening / Full Day)
 ├── customer/
 │   └── dashboard.php      My bookings + cancel
 ├── owner/
@@ -66,14 +66,15 @@ makanak/
 │   └── bookings.php       All bookings (read only) with status filter
 ├── includes/
 │   ├── connect.php        PDO database connection
-│   ├── auth.php           Sessions, require_role(), e(), set_flash() / show_flash()
+│   ├── auth.php           Sessions, require_role(), e(), set_flash() / show_flash(), FULL_DAY_MULTIPLIER
+│   ├── booking_rules.php  The slot clash rule (Full Day), bookings of a day, booking price
 │   ├── header.php         Shared header + navigation for each role
 │   └── footer.php         Shared footer
 ├── css/style.css          All styles (flexbox + media queries)
 ├── js/main.js             Client-side form validation for every form
-├── js/booking.js          fetch() availability check on the booking form
+├── js/booking.js          fetch() availability check + live total price on the booking form
 ├── img/placeholder.svg    Picture shown when a hall has no photo
-├── uploads/               Hall pictures uploaded by owners (not tracked by git)
+├── uploads/               Hall pictures (only the sample seed_hall_*.jpg files are in git)
 ├── database/makanak.sql   Database schema + test data
 └── docs/                  Notes for the report (database and architecture)
 ```
@@ -90,7 +91,7 @@ makanak/
 | `hall_facilities` | Which hall has which facility                   | halls M : N facilities       |
 | `occasion_types`  | Wedding, condolence, graduation, …              |                              |
 | `hall_occasions`  | Which occasions a hall accepts                  | halls M : N occasion_types   |
-| `bookings`        | A customer's request for a hall on a date/slot  | users 1 : N bookings, halls 1 : N bookings |
+| `bookings`        | A customer's request for a hall on a date and slot (Morning, Evening or Full Day) with the total price | users 1 : N bookings, halls 1 : N bookings |
 | `blocked_dates`   | Days the owner marks as unavailable             | halls 1 : N blocked_dates    |
 
 Indexes are added on the columns used for searching and filtering (`governorate`, `price`, `capacity`, `status`) and on `bookings(hall_id, event_date)` for the calendar. More detail (keys, ER cardinalities, normalization) is in [`docs/database.md`](docs/database.md).
@@ -115,16 +116,18 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 | Scalability & optimization | ✅ | Indexes in `database/makanak.sql`, `LIMIT` on lists, JOINs and `GROUP BY` instead of queries in loops |
 | Security | ✅ | `password_hash()`, prepared statements everywhere, `e()` on output, POST for changes, ownership checks, safe image upload (`getimagesize()`, size limit, random file name) |
 | AJAX (fetch + JSON) | ✅ | `api/availability.php` + `js/booking.js` |
-| Availability calendar | ✅ | `hall.php` |
+| Availability calendar | ✅ | `hall.php` (Full Day bookings fill the whole day) |
+| Full-day booking (1.5× price) | ✅ | `includes/booking_rules.php` (clash rule + price), `hall.php`, `api/availability.php`, `js/booking.js` (live total), `owner/bookings.php` (accept + auto-reject); total price shown in all booking tables |
 
 ---
 
 ## 5. How to demo (order for the video)
 
-1. **Visitor** – open the home page. Search "Saar", then filter by governorate, occasion and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
+1. **Visitor** – open the home page. Search "Riffa", then filter by governorate, occasion and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
 2. **Register** – create a new customer account. Show a validation error first (short phone, passwords not matching), then register and log in.
-3. **Customer** – open *Fatima Kanoo Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: the Evening slot is disabled (fetch check). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
+3. **Customer** – open *Fatima Kanoo Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: Evening and Full Day are disabled because of an Evening request (fetch check). Choose *Full Day* and show the total change to 975.000 BHD (650 × 1.5). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
 4. **Owner** (`owner@makanak.bh`) – **Add a new hall** with a picture: it shows as *pending*. Edit it. Open **Blocked dates** for *Fatima Kanoo Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall.
+   Then log in as `owner2@makanak.bh` and open *Al Dhahrani Events Hall* in January: 28 Jan shows *Full day*. In **Booking Requests** accept the Full Day request for 28 Jan 2027: the Morning and Evening requests for that day are rejected automatically.
 5. **Admin** (`admin@makanak.bh`) – dashboard statistics. **Approve** the new hall, then show it on the home page. **Reject** *Bahrain Limo Hall* (or approve it). In **Halls** search and filter by status. In **Users** filter by role, search "noora", delete a customer, and show there is no Delete button for the admin. Open **Bookings** and filter by status.
 6. **Security** – while logged in as a customer, open `/makanak/admin/users.php` (no permission). Log out and open `/makanak/owner/dashboard.php` (sent to login). Search for `' OR 1=1 --` on the home page (no results, no error).
 

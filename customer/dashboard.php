@@ -48,7 +48,7 @@ include '../includes/header.php';
     <div class="table-wrap">
     <table>
         <thead>
-            <tr><th>Hall</th><th>Date</th><th>Slot</th><th>Occasion</th><th>Guests</th><th>Status</th><th>Action</th></tr>
+            <tr><th>Hall</th><th>Date</th><th>Slot</th><th>Occasion</th><th>Guests</th><th>Total (BHD)</th><th>Status</th><th>Action</th></tr>
         </thead>
         <tbody>
         <?php foreach ($bookings as $b): ?>
@@ -58,6 +58,7 @@ include '../includes/header.php';
                 <td><?= e($b['time_slot']) ?></td>
                 <td><?= e($b['occasion_name']) ?></td>
                 <td><?= (int)$b['guests'] ?></td>
+                <td><?= number_format($b['total_price'], 3) ?></td>
                 <td><span class="badge badge-<?= e($b['status']) ?>"><?= e($b['status']) ?></span></td>
                 <td>
                     <?php if ($b['status'] == 'pending' || ($b['status'] == 'accepted' && $b['event_date'] > $today)): ?>

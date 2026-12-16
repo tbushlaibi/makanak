@@ -2,6 +2,7 @@
 // hall.php - Hall details, availability calendar and booking form
 include 'includes/connect.php';
 include 'includes/auth.php';
+include 'includes/booking_rules.php';
 
 $hall  = false;
 $today = date('Y-m-d');
@@ -87,9 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $can_book) {
         $flag = false;
         $message .= "The date must be after today.<br/>";
     }
-    if (!in_array($time_slot, ['Morning', 'Evening'])) {
+    if (!in_array($time_slot, $all_slots)) {
         $flag = false;
-        $message .= "Please choose Morning or Evening.<br/>";
+        $message .= "Please choose Morning, Evening or Full Day.<br/>";
     }
     if (!in_array($occasion_id, $occasion_ids)) {
         $flag = false;
@@ -114,23 +115,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $can_book) {
         }
     }
 
-    // Is this slot already taken (pending or accepted booking)?
+    // Does a pending or accepted booking on this day clash with the chosen slot?
+    // (Full Day clashes with Morning and Evening, see includes/booking_rules.php)
     if ($flag) {
-        $stmt = $conn->prepare("SELECT id FROM bookings
-                                WHERE hall_id = ? AND event_date = ? AND time_slot = ?
-                                AND status IN ('pending', 'accepted')");
-        $stmt->execute([$hall['id'], $event_date, $time_slot]);
-        if ($stmt->fetch()) {
-            $flag = false;
-            $message .= "The " . e($time_slot) . " slot on this date is already taken. Please choose another slot or day.<br/>";
+        foreach (bookings_on_day($conn, $hall['id'], $event_date) as $other) {
+            if (slots_clash($time_slot, $other['time_slot'])) {
+                $flag = false;
+                $message .= "The " . e($time_slot) . " slot on this date is not free (there is already a "
+                          . e($other['time_slot']) . " booking). Please choose another slot or day.<br/>";
+                break;
+            }
         }
     }
 
-    // Save the booking request
+    // Save the booking request. The total price is worked out here on the
+    // server and saved, so a later price change does not change old bookings.
     if ($flag) {
-        $stmt = $conn->prepare("INSERT INTO bookings (hall_id, customer_id, occasion_id, event_date, time_slot, guests, notes, status)
-                                VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')");
-        $stmt->execute([$hall['id'], $_SESSION['user_id'], $occasion_id, $event_date, $time_slot, $guests, $notes]);
+        $total_price = booking_price($hall['price'], $time_slot);
+        $stmt = $conn->prepare("INSERT INTO bookings (hall_id, customer_id, occasion_id, event_date, time_slot, guests, notes, total_price, status)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
+        $stmt->execute([$hall['id'], $_SESSION['user_id'], $occasion_id, $event_date, $time_slot, $guests, $notes, $total_price]);
         set_flash("Your booking request for " . $hall['name'] . " was sent. The owner will accept or reject it.");
         header("Location: customer/dashboard.php");
         exit;
@@ -160,14 +164,27 @@ $stmt->execute([$hall['id'], $month_start, $month_end]);
 $month_bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // $slots['2027-01-15']['Evening'] = 'booked' or 'pending'
-$slots = [];
+// A Full Day booking clashes with both Morning and Evening, so it fills both.
+// $full_days['2027-01-15'] = true when that day has a Full Day booking.
+$slots     = [];
+$full_days = [];
 foreach ($month_bookings as $b) {
-    if ($b['status'] == 'accepted') {
-        $slots[$b['event_date']][$b['time_slot']] = 'booked';
-    } elseif (!isset($slots[$b['event_date']][$b['time_slot']])) {
-        $slots[$b['event_date']][$b['time_slot']] = 'pending';
+    if ($b['time_slot'] == 'Full Day') {
+        $full_days[$b['event_date']] = true;
+    }
+    foreach (['Morning', 'Evening'] as $slot) {
+        if (!slots_clash($slot, $b['time_slot'])) {
+            continue;
+        }
+        if ($b['status'] == 'accepted') {
+            $slots[$b['event_date']][$slot] = 'booked';
+        } elseif (!isset($slots[$b['event_date']][$slot])) {
+            $slots[$b['event_date']][$slot] = 'pending';
+        }
     }
 }
+
+$full_day_price = booking_price($hall['price'], 'Full Day');
 
 // Days closed by the owner in this month
 $stmt = $conn->prepare("SELECT blocked_date FROM blocked_dates WHERE hall_id = ? AND blocked_date BETWEEN ? AND ?");
@@ -196,7 +213,8 @@ include 'includes/header.php';
         <h1><?= e($hall['name']) ?></h1>
         <p class="muted"><?= e($hall['area']) ?>, <?= e($hall['governorate']) ?> Governorate</p>
         <p>Up to <strong><?= (int)$hall['capacity'] ?></strong> guests</p>
-        <p class="price"><?= number_format($hall['price'], 3) ?> BHD per booking</p>
+        <p class="price"><?= number_format($hall['price'], 3) ?> BHD per slot (Morning or Evening)</p>
+        <p>Full day: <strong><?= number_format($full_day_price, 3) ?> BHD</strong> (<?= FULL_DAY_MULTIPLIER ?>&times; price)</p>
         <p><?= nl2br(e($hall['description'])) ?></p>
 
         <strong>Facilities</strong>
@@ -256,10 +274,17 @@ include 'includes/header.php';
                     echo '<td class="blocked"><span class="day-number">' . $day . '</span>Closed</td>';
                 } else {
                     echo '<td><span class="day-number">' . $day . '</span>';
-                    // One line for each slot: free, pending or booked
-                    foreach (['Morning' => 'AM', 'Evening' => 'PM'] as $slot => $label) {
-                        $state = $slots[$date][$slot] ?? 'free';
-                        echo '<span class="slot ' . $state . '" title="' . $slot . ': ' . $state . '">' . $label . '</span>';
+                    if (isset($full_days[$date])) {
+                        // A Full Day booking: one bar for the whole day
+                        // (booked if any part of the day is accepted, otherwise pending)
+                        $state = in_array('booked', $slots[$date]) ? 'booked' : 'pending';
+                        echo '<span class="slot full ' . $state . '" title="Full day: ' . $state . '">Full day</span>';
+                    } else {
+                        // One line for each slot: free, pending or booked
+                        foreach (['Morning' => 'AM', 'Evening' => 'PM'] as $slot => $label) {
+                            $state = $slots[$date][$slot] ?? 'free';
+                            echo '<span class="slot ' . $state . '" title="' . $slot . ': ' . $state . '">' . $label . '</span>';
+                        }
                     }
                     echo '</td>';
                 }
@@ -287,7 +312,7 @@ include 'includes/header.php';
             <span class="booked">Booked</span>
             <span class="blocked-key">Closed by owner</span>
             <span class="past-key">Past</span>
-            <span>AM = Morning, PM = Evening</span>
+            <span>AM = Morning, PM = Evening, Full day = both slots</span>
         </div>
     </div>
 
@@ -306,7 +331,10 @@ include 'includes/header.php';
                 <div class="alert alert-error"><?= $message ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="" id="booking-form" class="validate-form" data-hall-id="<?= (int)$hall['id'] ?>" novalidate>
+            <form method="POST" action="" id="booking-form" class="validate-form" novalidate
+                  data-hall-id="<?= (int)$hall['id'] ?>"
+                  data-price="<?= e($hall['price']) ?>"
+                  data-multiplier="<?= FULL_DAY_MULTIPLIER ?>">
                 <label for="event_date">Date</label>
                 <input type="date" id="event_date" name="event_date" value="<?= e($event_date) ?>"
                        min="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
@@ -317,6 +345,7 @@ include 'includes/header.php';
                     <option value="">-- Choose --</option>
                     <option value="Morning" <?= $time_slot == 'Morning' ? 'selected' : '' ?>>Morning</option>
                     <option value="Evening" <?= $time_slot == 'Evening' ? 'selected' : '' ?>>Evening</option>
+                    <option value="Full Day" <?= $time_slot == 'Full Day' ? 'selected' : '' ?>>Full Day (morning and evening)</option>
                 </select>
 
                 <label for="occasion_id">Occasion</label>
@@ -333,6 +362,9 @@ include 'includes/header.php';
 
                 <label for="notes">Notes (optional)</label>
                 <textarea id="notes" name="notes" rows="3" maxlength="500"><?= e($notes) ?></textarea>
+
+                <!-- Updated by js/booking.js when the slot changes. The server works out the real price. -->
+                <p id="total-price" class="total-price">Total: choose a time slot</p>
 
                 <button type="submit" class="btn" id="booking-submit">Send booking request</button>
             </form>

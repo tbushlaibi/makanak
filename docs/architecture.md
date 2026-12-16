@@ -31,7 +31,8 @@ makanak/
 ├── admin/                                Pages for role = admin
 ├── includes/                             Code shared by every page
 │   ├── connect.php                       Creates the PDO connection $conn
-│   ├── auth.php                          Session start, require_role(), e(), flash messages
+│   ├── auth.php                          Session start, require_role(), e(), flash messages, FULL_DAY_MULTIPLIER
+│   ├── booking_rules.php                 Slot clash rule, bookings of a day, booking price
 │   ├── header.php                        <head> + navigation (changes by role)
 │   └── footer.php                        Footer + js/main.js
 ├── css/, js/, img/                       Static files
@@ -80,10 +81,12 @@ The booking form on `hall.php` uses one small API, like in chapter 4.4:
 
 ```
 change date ─► js/booking.js ─fetch─► api/availability.php?hall_id=1&date=2027-01-15
-                                         │  SELECT taken slots, SELECT blocked day
-            ◄─ {"status":"success","taken":["Evening"],"blocked":false} ◄─┘
-disable "Evening" in the slot list and show a message (no page reload)
+                                         │  SELECT the day's bookings, SELECT blocked day
+            ◄─ {"status":"success","taken":["Evening","Full Day"],"blocked":false} ◄─┘
+disable "Evening" and "Full Day" in the slot list and show a message (no page reload)
 ```
+
+A slot counts as taken when it clashes with a pending or accepted booking that day (see `slots_clash()` in `includes/booking_rules.php`): an Evening booking blocks Evening and Full Day, a Full Day booking blocks all three. `js/booking.js` also shows the total price under the form when the slot changes (price, or price × 1.5 for a full day); the real price is calculated again on the server.
 
 The server still checks everything again when the form is submitted, because JavaScript can be switched off or changed by the user.
 

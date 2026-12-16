@@ -90,6 +90,10 @@ CREATE TABLE hall_occasions (
 -- ------------------------------------------------------------
 -- BOOKINGS: a customer books a hall for a date and slot
 -- (associative entity between USERS (customer) and HALLS)
+-- A 'Full Day' booking uses both the Morning and the Evening.
+-- total_price is worked out when the booking is made (hall price, or
+-- price x 1.5 for a full day) and saved, so later price changes
+-- do not change old bookings.
 -- ------------------------------------------------------------
 CREATE TABLE bookings (
     id           INT AUTO_INCREMENT PRIMARY KEY,
@@ -97,9 +101,10 @@ CREATE TABLE bookings (
     customer_id  INT NOT NULL,
     occasion_id  INT NOT NULL,
     event_date   DATE NOT NULL,
-    time_slot    ENUM('Morning','Evening') NOT NULL,
+    time_slot    ENUM('Morning','Evening','Full Day') NOT NULL,
     guests       INT NOT NULL,
     notes        TEXT,
+    total_price  DECIMAL(10,3) NOT NULL,
     status       ENUM('pending','accepted','rejected','cancelled') NOT NULL DEFAULT 'pending',
     created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (hall_id)     REFERENCES halls(id)          ON DELETE CASCADE,
@@ -186,26 +191,35 @@ INSERT INTO hall_occasions (hall_id, occasion_id) VALUES
 (10,1),(10,2),(10,4),(10,6);
 
 -- Bookings in every status (demo period: mid December 2026 to February 2027).
+-- total_price = hall price, or hall price x 1.5 for a Full Day.
 -- Bookings 1 and 2 ask for the same hall, date and slot, so accepting one
 -- should automatically reject the other.
-INSERT INTO bookings (hall_id, customer_id, occasion_id, event_date, time_slot, guests, notes, status) VALUES
-(1,  3, 1, '2027-01-15', 'Evening',  400, 'Wedding reception for my brother.', 'pending'),
-(1,  5, 5, '2027-01-15', 'Evening',  250, 'Engagement party.', 'pending'),
-(1,  6, 4, '2026-12-26', 'Evening',  200, NULL, 'accepted'),
-(5,  3, 3, '2027-01-08', 'Morning',  300, 'Graduation lunch for my son.', 'accepted'),
-(5,  7, 4, '2027-01-08', 'Evening',  150, NULL, 'pending'),
-(4,  5, 1, '2027-02-05', 'Evening', 1000, 'Wedding, ladies section needed.', 'accepted'),
-(4,  6, 5, '2027-02-05', 'Evening',  400, NULL, 'rejected'),
-(2,  7, 4, '2026-12-30', 'Morning',  200, NULL, 'cancelled'),
-(8,  3, 2, '2026-12-21', 'Morning',  250, 'Fatiha, morning only.', 'accepted'),
-(8,  6, 2, '2026-12-22', 'Morning',  200, NULL, 'pending'),
-(9,  5, 4, '2027-01-22', 'Evening',  300, NULL, 'pending'),
-(6,  7, 1, '2027-01-29', 'Evening',  700, NULL, 'accepted'),
-(10, 3, 2, '2027-01-03', 'Morning',  300, NULL, 'cancelled'),
-(7,  3, 4, '2027-02-12', 'Morning',  400, NULL, 'rejected'),
-(2,  5, 1, '2027-02-19', 'Evening',  380, NULL, 'pending'),
-(1,  3, 4, '2026-12-14', 'Evening',  200, NULL, 'accepted'),
-(6,  3, 4, '2027-01-10', 'Evening',  300, 'Birthday dinner for the family.', 'pending');
+-- Bookings 20, 21 and 22 are on the same day of hall 2: accepting the
+-- Full Day request (20) rejects the Morning and Evening requests automatically.
+INSERT INTO bookings (hall_id, customer_id, occasion_id, event_date, time_slot, guests, notes, total_price, status) VALUES
+(1,  3, 1, '2027-01-15', 'Evening',   400, 'Wedding reception for my brother.', 650.000, 'pending'),
+(1,  5, 5, '2027-01-15', 'Evening',   250, 'Engagement party.', 650.000, 'pending'),
+(1,  6, 4, '2026-12-26', 'Evening',   200, NULL, 650.000, 'accepted'),
+(5,  3, 3, '2027-01-08', 'Morning',   300, 'Graduation lunch for my son.', 500.000, 'accepted'),
+(5,  7, 4, '2027-01-08', 'Evening',   150, NULL, 500.000, 'pending'),
+(4,  5, 1, '2027-02-05', 'Evening',  1000, 'Wedding, ladies section needed.', 1200.000, 'accepted'),
+(4,  6, 5, '2027-02-05', 'Evening',   400, NULL, 1200.000, 'rejected'),
+(2,  7, 4, '2026-12-30', 'Morning',   200, NULL, 350.000, 'cancelled'),
+(8,  3, 2, '2026-12-21', 'Morning',   250, 'Fatiha, morning only.', 120.000, 'accepted'),
+(8,  6, 2, '2026-12-22', 'Morning',   200, NULL, 120.000, 'pending'),
+(9,  5, 4, '2027-01-22', 'Evening',   300, NULL, 280.000, 'pending'),
+(6,  7, 1, '2027-01-29', 'Evening',   700, NULL, 450.000, 'accepted'),
+(10, 3, 2, '2027-01-03', 'Morning',   300, NULL, 180.000, 'cancelled'),
+(7,  3, 4, '2027-02-12', 'Morning',   400, NULL, 400.000, 'rejected'),
+(2,  5, 1, '2027-02-19', 'Evening',   380, NULL, 350.000, 'pending'),
+(1,  3, 4, '2026-12-14', 'Evening',   200, NULL, 650.000, 'accepted'),
+(6,  3, 4, '2027-01-10', 'Evening',   300, 'Birthday dinner for the family.', 450.000, 'pending'),
+(4,  7, 1, '2027-01-14', 'Full Day', 1100, 'Full day wedding: lunch for the families and the evening party.', 1800.000, 'accepted'),
+(9,  3, 1, '2027-02-18', 'Full Day',  330, 'Wedding with lunch and dinner.', 420.000, 'pending'),
+(2,  6, 1, '2027-01-28', 'Full Day',  380, 'Wedding for the whole day.', 525.000, 'pending'),
+(2,  5, 4, '2027-01-28', 'Morning',   150, NULL, 350.000, 'pending'),
+(2,  7, 5, '2027-01-28', 'Evening',   200, NULL, 350.000, 'pending'),
+(7,  5, 2, '2027-01-05', 'Full Day',  500, NULL, 600.000, 'cancelled');
 
 -- Days the owners closed their halls
 INSERT INTO blocked_dates (hall_id, blocked_date) VALUES

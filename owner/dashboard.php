@@ -82,7 +82,7 @@ include '../includes/header.php';
     <div class="table-wrap">
     <table>
         <thead>
-            <tr><th>Hall</th><th>Customer</th><th>Date</th><th>Slot</th><th>Guests</th></tr>
+            <tr><th>Hall</th><th>Customer</th><th>Date</th><th>Slot</th><th>Guests</th><th>Total (BHD)</th></tr>
         </thead>
         <tbody>
         <?php foreach ($requests as $r): ?>
@@ -92,6 +92,7 @@ include '../includes/header.php';
                 <td><?= e($r['event_date']) ?></td>
                 <td><?= e($r['time_slot']) ?></td>
                 <td><?= (int)$r['guests'] ?></td>
+                <td><?= number_format($r['total_price'], 3) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
