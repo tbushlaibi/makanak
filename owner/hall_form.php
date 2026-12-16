@@ -107,9 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $flag = false;
         $message .= "Area is required (at most 100 characters).<br/>";
     }
-    if (!ctype_digit($capacity) || $capacity < 1 || $capacity > 10000) {
+    if (!ctype_digit($capacity) || $capacity < 1 || $capacity > 1000) {
         $flag = false;
-        $message .= "Capacity must be a whole number between 1 and 10000.<br/>";
+        $message .= "Capacity must be a whole number between 1 and 1000.<br/>";
     }
     // Price in BHD with up to 3 decimals, e.g. 250 or 250.500
     if (!preg_match('/^[0-9]{1,7}(\.[0-9]{1,3})?$/', $price) || $price <= 0) {
@@ -293,7 +293,7 @@ include '../includes/header.php';
         </select>
 
         <label for="capacity">Capacity (number of guests)</label>
-        <input type="number" id="capacity" name="capacity" value="<?= e($capacity) ?>" min="1" max="10000" required>
+        <input type="number" id="capacity" name="capacity" value="<?= e($capacity) ?>" min="1" max="1000" required>
 
         <label for="price">Price per slot, Morning or Evening (BHD). A full day costs 1.5 &times; this price.</label>
         <input type="number" id="price" name="price" value="<?= e($price) ?>" min="0.001" step="0.001" required>

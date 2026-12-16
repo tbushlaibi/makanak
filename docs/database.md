@@ -33,7 +33,7 @@ A hall that an owner lists on the site.
 | `name` | VARCHAR(100) | | |
 | `governorate` | ENUM('Capital','Muharraq','Northern','Southern') | index | |
 | `area` | VARCHAR(100) | | e.g. Saar, Riffa |
-| `capacity` | INT | index | Maximum guests |
+| `capacity` | INT | index | Maximum guests (1 to 1000 in the hall form; the sample halls are 120 to 400) |
 | `venue_type` | ENUM('Events Hall','Community Hall','Multipurpose Hall','Condolence Hall') NOT NULL DEFAULT 'Events Hall' | index | Used by the Venue type filter on the home page |
 | `phone` | VARCHAR(20) | | Optional hall phone, saved as `+973 1234 5678`. Shown on the hall page as a tap-to-call link. The owner's own name and phone are never shown on the public page. |
 | `map_url` | VARCHAR(500) | | Optional link to the hall's Google Maps listing (only Google Maps hosts are accepted). Shown as a "View on Google Maps" button. |
@@ -60,7 +60,7 @@ Which hall has which facility.
 | `facility_id` | INT | PK (part 2), FK → `facilities.id` ON DELETE CASCADE |
 
 ### `occasion_types`
-List of occasions (Wedding, Condolence (Fatiha), Graduation, Family Gathering, Engagement, Other).
+List of occasions (Wedding, Funeral / Condolence (Fatiha), Graduation, Family Gathering, Engagement, Other). A funeral and a condolence (Fatiha) are the same event in Bahrain, so there is only one occasion for both. The venue type `Condolence Hall` (in `halls`) is a different thing: it describes the place, not the event.
 
 | Column | Type | Key |
 |---|---|---|
