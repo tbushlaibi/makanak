@@ -9,6 +9,21 @@ if (session_status() === PHP_SESSION_NONE) {
 // Base URL of the project (folder name inside htdocs)
 define('BASE_URL', '/makanak');
 
+// Security: every value in the URL or in a form should be plain text.
+// If someone edits the request to send a list instead (e.g. ?id[]=1),
+// we remove it so the pages never crash. Only the checkbox lists
+// 'facilities' and 'occasions' are allowed to be lists.
+foreach ($_GET as $key => $value) {
+    if (is_array($value) && !in_array($key, ['facilities', 'occasions'])) {
+        unset($_GET[$key]);
+    }
+}
+foreach ($_POST as $key => $value) {
+    if (is_array($value) && !in_array($key, ['facilities', 'occasions'])) {
+        unset($_POST[$key]);
+    }
+}
+
 // Returns true if someone is logged in
 function is_logged_in() {
     return isset($_SESSION['user_id']);

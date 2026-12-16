@@ -26,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // ---------- Form 1: update name and phone ----------
     if (isset($_POST['save_details'])) {
-        $full_name = trim($_POST['full_name']);
-        $phone     = trim($_POST['phone']);
+        $full_name = trim($_POST['full_name'] ?? '');
+        $phone     = trim($_POST['phone'] ?? '');
 
         // Validation
         $flag = true;
@@ -58,9 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // ---------- Form 2: change password ----------
     if (isset($_POST['change_password'])) {
-        $current   = $_POST['current_password'];
-        $password  = $_POST['password'];
-        $cpassword = $_POST['cpassword'];
+        $current   = $_POST['current_password'] ?? '';
+        $password  = $_POST['password'] ?? '';
+        $cpassword = $_POST['cpassword'] ?? '';
 
         // Validation
         $flag = true;

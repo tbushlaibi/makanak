@@ -8,11 +8,11 @@ $full_name = $email = $phone = $role = "";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // Get input
-    $full_name = trim($_POST['full_name']);
-    $email     = trim($_POST['email']);
-    $phone     = trim($_POST['phone']);
-    $password  = $_POST['password'];
-    $cpassword = $_POST['cpassword'];
+    $full_name = trim($_POST['full_name'] ?? '');
+    $email     = trim($_POST['email'] ?? '');
+    $phone     = trim($_POST['phone'] ?? '');
+    $password  = $_POST['password'] ?? '';
+    $cpassword = $_POST['cpassword'] ?? '';
     $role      = $_POST['role'] ?? '';
 
     // Validation
