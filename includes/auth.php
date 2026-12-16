@@ -1,0 +1,34 @@
+<?php
+// auth.php - Session and role-based access control helpers
+// Include this at the top of any page (before any HTML).
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Base URL of the project (folder name inside htdocs)
+define('BASE_URL', '/makanak');
+
+// Returns true if someone is logged in
+function is_logged_in() {
+    return isset($_SESSION['user_id']);
+}
+
+// Stops the page unless the user is logged in AND has one of the allowed roles.
+// Example:  require_role(['admin']);   or   require_role(['owner', 'admin']);
+function require_role($roles) {
+    if (!is_logged_in()) {
+        header("Location: " . BASE_URL . "/login.php");
+        exit;
+    }
+    if (!in_array($_SESSION['role'], $roles)) {
+        http_response_code(403);
+        die("You do not have permission to open this page.");
+    }
+}
+
+// Escapes text before printing it in HTML (prevents XSS)
+function e($text) {
+    return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
+}
+?>

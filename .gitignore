@@ -1,0 +1,14 @@
+# Pictures uploaded while testing (keep the folder, not the files)
+uploads/*
+!uploads/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local notes and secrets that should not be shared
+*.log
+.env
