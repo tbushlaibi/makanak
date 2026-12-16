@@ -1,6 +1,6 @@
 # Makanak – Hall Booking Platform
 
-Makanak is a web platform for finding and booking halls in Bahrain for weddings, condolences (fatiha), graduations, family gatherings and other occasions. Customers compare halls and send booking requests, hall owners manage their halls and requests, and administrators approve halls and manage users.
+Makanak is a web platform for finding and booking halls in Bahrain for engagements, condolences, graduations, family gatherings and other occasions. Customers compare halls and send booking requests, hall owners manage their halls and requests, and administrators approve halls and manage users.
 
 **Course:** ITCS330 – Database Driven Websites (2026–2027, First Semester)
 **Stack:** HTML, CSS, JavaScript, PHP (PDO), MySQL – running on XAMPP
@@ -93,7 +93,7 @@ makanak/
 | `halls`           | Hall details (incl. phone and Google Maps link), owned by one owner | users 1 : N halls |
 | `facilities`      | Parking, A/C, catering, …                       |                              |
 | `hall_facilities` | Which hall has which facility                   | halls M : N facilities       |
-| `occasion_types`  | Wedding, Funeral / Condolence (Fatiha), graduation, … |                        |
+| `occasion_types`  | Engagement, Funeral / Condolence, Graduation, Family Gathering, Other |      |
 | `hall_occasions`  | Which occasions a hall accepts                  | halls M : N occasion_types   |
 | `bookings`        | A customer's request for a hall on a date and slot (Morning, Evening or Full Day) with the total price | users 1 : N bookings, halls 1 : N bookings |
 | `blocked_dates`   | Days the owner marks as unavailable             | halls 1 : N blocked_dates    |
@@ -120,7 +120,7 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 | Scalability & optimization | ✅ | Indexes in `database/makanak.sql`, `LIMIT` on lists, JOINs and `GROUP BY` instead of queries in loops |
 | Security | ✅ | `password_hash()`, prepared statements everywhere, `e()` on output, POST for changes, ownership checks, safe image upload (`getimagesize()`, size limit, random file name) |
 | AJAX (fetch + JSON) | ✅ | `api/availability.php` + `js/booking.js` |
-| One funeral occasion | ✅ | *Funeral / Condolence (Fatiha)* in `occasion_types` |
+| Occasions | ✅ | Five occasions in `occasion_types`: Engagement, Funeral / Condolence, Graduation, Family Gathering, Other |
 | Hall phone + Google Maps link | ✅ | `halls.phone` and `halls.map_url`; optional fields with validation in `owner/hall_form.php` (Bahrain number saved as `+973 1234 5678`, Google Maps hosts only); tap-to-call link and "View on Google Maps" button on `hall.php`. The public hall page never shows the owner's name or phone. |
 | Demo pictures kept | ✅ | `delete_hall_picture()` in `includes/auth.php`: deleting a hall or owner, or replacing a picture, never deletes a `seed_hall_*` file |
 | Design | ✅ | Plain CSS only (no framework), one web font (Readex Pro) with a system fallback, hand-written SVG icons in `includes/icons.php`, hero with a hall photo, hall cards, stat cards |
@@ -131,7 +131,7 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 
 ## 5. How to demo (order for the video)
 
-1. **Visitor** – open the home page: the hero search and the hall cards (price, area, capacity). Search "Riffa", then filter by governorate, occasion (try *Funeral / Condolence (Fatiha)*) and the **Facilities** dropdown (tick two: the button shows "Facilities (2)"), and sort by price. Search for something like "zzz" to show the empty state. Open a hall: big picture, facility chips, the phone link and **View on Google Maps** (opens a new tab), and the calendar (use the arrow to show January). Open *Ebrahim Kanoo Events Hall* to show "Phone not listed". Show that the booking card asks you to log in. Make the window narrow to show the mobile **Menu** button.
+1. **Visitor** – open the home page: the hero search and the hall cards (price, area, capacity). Search "Riffa", then filter by governorate, occasion (try *Funeral / Condolence*) and the **Facilities** dropdown (tick two: the button shows "Facilities (2)"), and sort by price. Search for something like "zzz" to show the empty state. Open a hall: big picture, facility chips, the phone link and **View on Google Maps** (opens a new tab), and the calendar (use the arrow to show January). Open *Ebrahim Kanoo Events Hall* to show "Phone not listed". Show that the booking card asks you to log in. Make the window narrow to show the mobile **Menu** button.
 2. **Register** – create a new customer account. Show a validation error first (short phone, passwords not matching), then register and log in.
 3. **Customer** – open *Fatima Kanoo Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: Evening and Full Day are disabled because of an Evening request (fetch check). Choose *Full Day* and show the total change to 675.000 BHD (450 × 1.5). Pick 1 Jan 2027: the day is closed. Try 999 guests (error: max 400), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
 4. **Owner** (`owner@makanak.bh`) – dashboard stat cards. **Add a new hall** with a picture, a phone (e.g. `1712 3456`, saved as `+973 1712 3456`) and a Google Maps link (try `https://example.com` first to show "Please paste a Google Maps link."): it shows as *pending*. Edit it. Open **Blocked dates** for *Fatima Kanoo Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall (if you delete one of the sample halls, its picture file stays in `uploads/`, so re-importing the SQL brings it back complete).

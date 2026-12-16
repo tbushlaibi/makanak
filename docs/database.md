@@ -59,7 +59,7 @@ Which hall has which facility.
 | `facility_id` | INT | PK (part 2), FK → `facilities.id` ON DELETE CASCADE |
 
 ### `occasion_types`
-List of occasions (Wedding, Funeral / Condolence (Fatiha), Graduation, Family Gathering, Engagement, Other). A funeral and a condolence (Fatiha) are the same event in Bahrain, so there is only one occasion for both.
+List of occasions: Engagement, Funeral / Condolence, Graduation, Family Gathering and Other (ids 2 to 6). A funeral and a condolence are the same event, so there is one occasion for both.
 
 | Column | Type | Key |
 |---|---|---|

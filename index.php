@@ -92,7 +92,7 @@ include 'includes/header.php';
 <form method="GET" action="" class="search-form">
     <section class="hero">
         <h1>Find the right hall for your occasion</h1>
-        <p>Weddings, condolences, graduations and family gatherings in halls across Bahrain. See the free dates and send a booking request online.</p>
+        <p>Engagements, condolences, graduations and family gatherings in halls across Bahrain. See the free dates and send a booking request online.</p>
 
         <div class="hero-search">
             <div class="field field-grow">
