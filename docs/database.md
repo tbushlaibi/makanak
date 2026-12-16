@@ -34,6 +34,7 @@ A hall that an owner lists on the site.
 | `governorate` | ENUM('Capital','Muharraq','Northern','Southern') | index | |
 | `area` | VARCHAR(100) | | e.g. Saar, Riffa |
 | `capacity` | INT | index | Maximum guests |
+| `venue_type` | ENUM('Events Hall','Community Hall','Multipurpose Hall','Condolence Hall') NOT NULL DEFAULT 'Events Hall' | index | Used by the Venue type filter on the home page |
 | `price` | DECIMAL(10,3) | index | BHD per slot (Morning or Evening), 3 decimals like the Bahraini dinar. A full day costs `price × 1.5` |
 | `description` | TEXT | | |
 | `image` | VARCHAR(255) | | File name inside `uploads/`, or NULL |
@@ -112,6 +113,7 @@ Days an owner closes a hall.
 | Index | Used by |
 |---|---|
 | `idx_halls_governorate`, `idx_halls_price`, `idx_halls_capacity` | Home page filters |
+| `idx_halls_venue_type` | Venue type filter on the home page |
 | `idx_halls_status` | Only approved halls are public; admin status filter |
 | `idx_bookings_hall_date` on `(hall_id, event_date)` | Calendar, availability API, double-booking check |
 | Primary keys of the link tables | Facility and occasion filters, hall details |

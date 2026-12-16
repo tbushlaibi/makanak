@@ -211,6 +211,7 @@ include 'includes/header.php';
     </div>
     <div class="hall-info">
         <h1><?= e($hall['name']) ?></h1>
+        <span class="badge badge-venue"><?= e($hall['venue_type']) ?></span>
         <p class="muted"><?= e($hall['area']) ?>, <?= e($hall['governorate']) ?> Governorate</p>
         <p>Up to <strong><?= (int)$hall['capacity'] ?></strong> guests</p>
         <p class="price"><?= number_format($hall['price'], 3) ?> BHD per slot (Morning or Evening)</p>

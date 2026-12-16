@@ -13,6 +13,7 @@ $governorate = $_GET['governorate'] ?? '';
 $max_price   = $_GET['max_price'] ?? '';
 $min_guests  = $_GET['min_guests'] ?? '';
 $occasion    = $_GET['occasion'] ?? '';
+$venue_type  = $_GET['venue_type'] ?? '';
 $sort        = $_GET['sort'] ?? 'newest';
 
 // Ticked facilities: keep only whole numbers
@@ -50,6 +51,10 @@ if (ctype_digit($occasion)) {
     // The hall must accept this occasion
     $sql .= " AND id IN (SELECT hall_id FROM hall_occasions WHERE occasion_id = ?)";
     $params[] = $occasion;
+}
+if (in_array($venue_type, $venue_types)) {
+    $sql .= " AND venue_type = ?";
+    $params[] = $venue_type;
 }
 if (count($facilities) > 0) {
     // The hall must have ALL the ticked facilities:
@@ -106,6 +111,12 @@ include 'includes/header.php';
             <option value="<?= (int)$o['id'] ?>" <?= $occasion == $o['id'] ? 'selected' : '' ?>><?= e($o['name']) ?></option>
         <?php endforeach; ?>
     </select>
+    <select name="venue_type">
+        <option value="">Any venue type</option>
+        <?php foreach ($venue_types as $t): ?>
+            <option value="<?= $t ?>" <?= $venue_type == $t ? 'selected' : '' ?>><?= $t ?></option>
+        <?php endforeach; ?>
+    </select>
     <input type="number" name="max_price" placeholder="Max price (BHD)" min="0" value="<?= e($max_price) ?>">
     <input type="number" name="min_guests" placeholder="Number of guests" min="1" value="<?= e($min_guests) ?>">
     <select name="sort">
@@ -142,6 +153,7 @@ include 'includes/header.php';
         <article class="card">
             <img src="<?= $hall['image'] ? 'uploads/' . e($hall['image']) : 'img/placeholder.svg' ?>" alt="<?= e($hall['name']) ?>">
             <div class="card-body">
+                <span class="badge badge-venue"><?= e($hall['venue_type']) ?></span>
                 <h2><?= e($hall['name']) ?></h2>
                 <p class="muted"><?= e($hall['area']) ?>, <?= e($hall['governorate']) ?></p>
                 <p>Up to <?= (int)$hall['capacity'] ?> guests</p>

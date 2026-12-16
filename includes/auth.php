@@ -12,6 +12,9 @@ define('BASE_URL', '/makanak');
 // The hall price is per slot. A full day booking costs the price times this.
 define('FULL_DAY_MULTIPLIER', 1.5);
 
+// The kinds of venue a hall can be (same list as halls.venue_type in the database)
+$venue_types = ['Events Hall', 'Community Hall', 'Multipurpose Hall', 'Condolence Hall'];
+
 // Security: every value in the URL or in a form should be plain text.
 // If someone edits the request to send a list instead (e.g. ?id[]=1),
 // we remove it so the pages never crash. Only the checkbox lists

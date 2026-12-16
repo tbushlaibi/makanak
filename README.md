@@ -116,6 +116,7 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 | Scalability & optimization | ✅ | Indexes in `database/makanak.sql`, `LIMIT` on lists, JOINs and `GROUP BY` instead of queries in loops |
 | Security | ✅ | `password_hash()`, prepared statements everywhere, `e()` on output, POST for changes, ownership checks, safe image upload (`getimagesize()`, size limit, random file name) |
 | AJAX (fetch + JSON) | ✅ | `api/availability.php` + `js/booking.js` |
+| Venue types + funeral occasion | ✅ | `halls.venue_type` (select in `owner/hall_form.php`, badge on `hall.php` and the home cards, column in `admin/halls.php`, filter on `index.php`); occasion *Funeral / Burial Gathering* |
 | Availability calendar | ✅ | `hall.php` (Full Day bookings fill the whole day) |
 | Full-day booking (1.5× price) | ✅ | `includes/booking_rules.php` (clash rule + price), `hall.php`, `api/availability.php`, `js/booking.js` (live total), `owner/bookings.php` (accept + auto-reject); total price shown in all booking tables |
 
@@ -123,7 +124,7 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 
 ## 5. How to demo (order for the video)
 
-1. **Visitor** – open the home page. Search "Riffa", then filter by governorate, occasion and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
+1. **Visitor** – open the home page. Search "Riffa", then filter by governorate, occasion (try *Funeral / Burial Gathering*), venue type (try *Community Hall*) and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
 2. **Register** – create a new customer account. Show a validation error first (short phone, passwords not matching), then register and log in.
 3. **Customer** – open *Fatima Kanoo Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: Evening and Full Day are disabled because of an Evening request (fetch check). Choose *Full Day* and show the total change to 975.000 BHD (650 × 1.5). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
 4. **Owner** (`owner@makanak.bh`) – **Add a new hall** with a picture: it shows as *pending*. Edit it. Open **Blocked dates** for *Fatima Kanoo Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall.

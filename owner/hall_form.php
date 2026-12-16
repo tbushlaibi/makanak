@@ -24,6 +24,7 @@ foreach ($all_occasions as $o) {
 // Empty values for a new hall
 $hall = false;
 $name = $governorate = $area = $capacity = $price = $description = "";
+$venue_type = 'Events Hall';
 $facilities = [];
 $occasions  = [];
 $message    = "";
@@ -54,6 +55,7 @@ if ($editing) {
     $capacity    = $hall['capacity'];
     $price       = $hall['price'];
     $description = $hall['description'];
+    $venue_type  = $hall['venue_type'];
 
     $stmt = $conn->prepare("SELECT facility_id FROM hall_facilities WHERE hall_id = ?");
     $stmt->execute([$hall['id']]);
@@ -76,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $capacity    = trim($_POST['capacity'] ?? '');
     $price       = trim($_POST['price'] ?? '');
     $description = trim($_POST['description'] ?? '');
+    $venue_type  = $_POST['venue_type'] ?? '';
     $facilities  = $_POST['facilities'] ?? [];
     $occasions   = $_POST['occasions'] ?? [];
     if (!is_array($facilities)) { $facilities = []; }
@@ -90,6 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!in_array($governorate, $governorates)) {
         $flag = false;
         $message .= "Please choose a governorate.<br/>";
+    }
+    if (!in_array($venue_type, $venue_types)) {
+        $flag = false;
+        $message .= "Please choose a venue type.<br/>";
     }
     if (empty($area) || strlen($area) > 100) {
         $flag = false;
@@ -175,10 +182,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $status = $hall['status'] == 'rejected' ? 'pending' : $hall['status'];
             $image  = $new_image ? $new_image : $hall['image'];
 
-            $stmt = $conn->prepare("UPDATE halls SET name = ?, governorate = ?, area = ?, capacity = ?, price = ?,
+            $stmt = $conn->prepare("UPDATE halls SET name = ?, governorate = ?, area = ?, venue_type = ?, capacity = ?, price = ?,
                                     description = ?, image = ?, status = ?
                                     WHERE id = ? AND owner_id = ?");
-            $stmt->execute([$name, $governorate, $area, $capacity, $price, $description, $image, $status, $hall['id'], $owner_id]);
+            $stmt->execute([$name, $governorate, $area, $venue_type, $capacity, $price, $description, $image, $status, $hall['id'], $owner_id]);
             $hall_id = $hall['id'];
 
             // Delete the old picture file when it was replaced
@@ -190,9 +197,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 : "Hall updated.");
         } else {
             // New halls start as "pending" until an admin approves them
-            $stmt = $conn->prepare("INSERT INTO halls (owner_id, name, governorate, area, capacity, price, description, image, status)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
-            $stmt->execute([$owner_id, $name, $governorate, $area, $capacity, $price, $description, $new_image]);
+            $stmt = $conn->prepare("INSERT INTO halls (owner_id, name, governorate, area, venue_type, capacity, price, description, image, status)
+                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
+            $stmt->execute([$owner_id, $name, $governorate, $area, $venue_type, $capacity, $price, $description, $new_image]);
             $hall_id = $conn->lastInsertId();
             set_flash("Hall added. It will appear on the website after an admin approves it.");
         }
@@ -247,10 +254,17 @@ include '../includes/header.php';
         <label for="area">Area (e.g. Riffa, Saar, Juffair)</label>
         <input type="text" id="area" name="area" value="<?= e($area) ?>" maxlength="100" required>
 
+        <label for="venue_type">Venue type</label>
+        <select id="venue_type" name="venue_type" required>
+            <?php foreach ($venue_types as $t): ?>
+                <option value="<?= $t ?>" <?= $venue_type == $t ? 'selected' : '' ?>><?= $t ?></option>
+            <?php endforeach; ?>
+        </select>
+
         <label for="capacity">Capacity (number of guests)</label>
         <input type="number" id="capacity" name="capacity" value="<?= e($capacity) ?>" min="1" max="10000" required>
 
-        <label for="price">Price per booking (BHD)</label>
+        <label for="price">Price per slot, Morning or Evening (BHD). A full day costs 1.5 &times; this price.</label>
         <input type="number" id="price" name="price" value="<?= e($price) ?>" min="0.001" step="0.001" required>
 
         <label for="description">Description</label>
