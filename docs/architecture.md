@@ -9,7 +9,7 @@ These notes explain how the website is built and how a request travels through i
 | Layer | Technology | Where |
 |---|---|---|
 | Structure | HTML5 | PHP pages print the HTML |
-| Style | CSS3 (flexbox, media queries) | `css/style.css` |
+| Style | CSS3 (custom properties, flexbox, grid, media queries), one web font (Readex Pro) with a system fallback, hand-written SVG icons | `css/style.css`, `includes/icons.php` |
 | Client logic | Plain JavaScript (DOM, events, `fetch`) | `js/main.js`, `js/booking.js` |
 | Server logic | PHP 8 with PDO | `*.php` |
 | Database | MySQL / MariaDB | `database/makanak.sql` |
@@ -33,7 +33,8 @@ makanak/
 │   ├── connect.php                       Creates the PDO connection $conn
 │   ├── auth.php                          Session start, require_role(), e(), flash messages, FULL_DAY_MULTIPLIER
 │   ├── booking_rules.php                 Slot clash rule, bookings of a day, booking price
-│   ├── header.php                        <head> + navigation (changes by role)
+│   ├── icons.php                         icon() and facility_icon(): small inline SVG icons
+│   ├── header.php                        <head> + navigation (changes by role, current page highlighted)
 │   └── footer.php                        Footer + js/main.js
 ├── css/, js/, img/                       Static files
 ├── uploads/                              Hall pictures uploaded by owners
@@ -129,7 +130,9 @@ Admins cannot register: `register.php` only accepts `customer` or `owner`. The a
 | Ownership checks | Inside the SQL, e.g. `DELETE FROM halls WHERE id = ? AND owner_id = ?`, `UPDATE bookings ... WHERE id = ? AND customer_id = ?` | `owner/*.php`, `customer/dashboard.php` |
 | Admin safety | An admin cannot delete their own account or another admin (checked in PHP and in the SQL) | `admin/users.php` |
 | Changes only with POST | Insert / update / delete only run on POST; destructive buttons ask `confirm()` first | all forms; `owner/delete_hall.php` refuses GET |
-| Safe image upload | Max 2 MB, `getimagesize()` must say JPG/PNG/WEBP, extension taken from the real image type, random name with `uniqid('hall_')`, old file deleted when replaced | `owner/hall_form.php` |
+| Safe image upload | Max 2 MB, `getimagesize()` must say JPG/PNG/WEBP, extension taken from the real image type, random name with `uniqid('hall_')`, old file deleted when replaced (except the `seed_hall_*` demo pictures, see `delete_hall_picture()`) | `owner/hall_form.php`, `includes/auth.php` |
+| Safe links | The Google Maps link must pass `filter_var(..., FILTER_VALIDATE_URL)`, use http/https and a Google Maps host, so a `javascript:` link cannot be saved; it opens with `rel="noopener"` | `owner/hall_form.php`, `hall.php` |
+| Privacy | The public hall page shows only the hall's own phone, never the owner's name or account phone | `hall.php` |
 | Server-side validation | `$flag` / `$message` checks on every form (JavaScript checks in `js/main.js` are only for speed) | all forms |
 | Tampered requests | Unexpected list values in the URL or form (e.g. `?id[]=1`) are removed before the page runs | `includes/auth.php` |
 | Friendly errors | Missing or invalid ids show a "not found" message instead of a PHP warning | `hall.php`, `owner/hall_form.php`, `owner/blocked_dates.php` |
