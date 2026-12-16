@@ -1,6 +1,8 @@
 # Pictures uploaded while testing (keep the folder, not the files)
 uploads/*
 !uploads/.gitkeep
+# The sample hall pictures used by database/makanak.sql are shared
+!uploads/seed_hall_*.jpg
 
 # Editor and OS files
 .vscode/

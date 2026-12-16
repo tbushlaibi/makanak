@@ -28,14 +28,14 @@ All test accounts use the password **`Password123`** (local testing only).
 | Role     | Name              | Email                 | Notes |
 |----------|-------------------|-----------------------|-------|
 | Admin    | Site Admin        | admin@makanak.bh      | The only admin. Admins cannot register, they come from the SQL file. |
-| Owner    | Ahmed Owner       | owner@makanak.bh      | 6 halls, including the pending *Riffa Majlis* |
-| Owner    | Yousif Al Mahmood | owner2@makanak.bh     | 6 halls, including the rejected *Zallaq Beach Hall* |
+| Owner    | Ahmed Owner       | owner@makanak.bh      | 5 halls, including the pending *Bahrain Limo Hall* |
+| Owner    | Yousif Al Mahmood | owner2@makanak.bh     | 5 halls |
 | Customer | Fatima Customer   | customer@makanak.bh   | Has bookings in every status |
 | Customer | Ali Hasan         | ali@makanak.bh        | |
 | Customer | Noora Ahmed       | noora@makanak.bh      | |
 | Customer | Hussain Jaffar    | hussain@makanak.bh    | |
 
-The test data covers December 2026 to February 2027: 10 approved halls in all 4 governorates, 1 pending and 1 rejected hall, bookings in every status (pending, accepted, rejected, cancelled) and some blocked dates.
+The test data covers December 2026 to February 2027: 10 real halls in Bahrain (9 approved in all 4 governorates and 1 pending, with pictures in `uploads/seed_hall_*.jpg`), bookings in every status (pending, accepted, rejected, cancelled) and some blocked dates.
 
 ---
 
@@ -123,9 +123,9 @@ Indexes are added on the columns used for searching and filtering (`governorate`
 
 1. **Visitor** – open the home page. Search "Saar", then filter by governorate, occasion and facilities, and sort by price. Open a hall: details, facilities and the calendar (use *Next* to show January). Show that the booking form asks you to log in.
 2. **Register** – create a new customer account. Show a validation error first (short phone, passwords not matching), then register and log in.
-3. **Customer** – open *Al Nakheel Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: the Evening slot is disabled (fetch check). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
-4. **Owner** (`owner@makanak.bh`) – **Add a new hall** with a picture: it shows as *pending*. Edit it. Open **Blocked dates** for *Al Nakheel Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall.
-5. **Admin** (`admin@makanak.bh`) – dashboard statistics. **Approve** the new hall, then show it on the home page. **Reject** *Riffa Majlis*. In **Halls** search and filter by status. In **Users** filter by role, search "noora", delete a customer, and show there is no Delete button for the admin. Open **Bookings** and filter by status.
+3. **Customer** – open *Fatima Kanoo Hall*, go to January 2027 in the calendar. In the booking form pick 15 Jan 2027: the Evening slot is disabled (fetch check). Pick 1 Jan 2027: the day is closed. Try 999 guests (error), then send a valid request. It appears as *pending* in **My Bookings**; cancel it. Edit the profile.
+4. **Owner** (`owner@makanak.bh`) – **Add a new hall** with a picture: it shows as *pending*. Edit it. Open **Blocked dates** for *Fatima Kanoo Hall* and block a date (try 26 Dec 2026 to see the warning about an accepted booking). In **Booking Requests**, accept the request for 15 Jan 2027 Evening: the other request for the same slot is rejected automatically. Reject another request. Delete a hall.
+5. **Admin** (`admin@makanak.bh`) – dashboard statistics. **Approve** the new hall, then show it on the home page. **Reject** *Bahrain Limo Hall* (or approve it). In **Halls** search and filter by status. In **Users** filter by role, search "noora", delete a customer, and show there is no Delete button for the admin. Open **Bookings** and filter by status.
 6. **Security** – while logged in as a customer, open `/makanak/admin/users.php` (no permission). Log out and open `/makanak/owner/dashboard.php` (sent to login). Search for `' OR 1=1 --` on the home page (no results, no error).
 
 Re-import `database/makanak.sql` before recording so the data is fresh.

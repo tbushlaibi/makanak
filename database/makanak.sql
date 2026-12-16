@@ -14,6 +14,8 @@
 DROP DATABASE IF EXISTS makanak;
 CREATE DATABASE makanak CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE makanak;
+-- Read this file as UTF-8 (some hall names use the en dash)
+SET NAMES utf8mb4;
 
 -- ------------------------------------------------------------
 -- USERS: customers, hall owners and administrators
@@ -140,75 +142,75 @@ INSERT INTO facilities (name) VALUES
 INSERT INTO occasion_types (name) VALUES
 ('Wedding'), ('Condolence (Fatiha)'), ('Graduation'), ('Family Gathering'), ('Engagement'), ('Other');
 
--- 10 approved halls over the 4 governorates, 1 pending (id 3) and 1 rejected (id 12)
-INSERT INTO halls (owner_id, name, governorate, area, capacity, price, description, status, created_at) VALUES
-(2, 'Al Nakheel Hall',       'Northern', 'Saar',       400,  850.000, 'Large hall with a garden entrance, suitable for weddings and big family events.', 'approved', '2026-10-01 10:00:00'),
-(2, 'Pearl Hall',            'Muharraq', 'Busaiteen',  150,  300.000, 'Medium hall close to the airport road, good for graduations and gatherings.', 'approved', '2026-10-03 11:00:00'),
-(2, 'Riffa Majlis',          'Southern', 'Riffa',      100,  150.000, 'Traditional majlis style hall, suitable for condolences and small gatherings.', 'pending', '2026-12-10 09:30:00'),
-(4, 'Seef Grand Ballroom',   'Capital',  'Seef',       600, 1500.000, 'Our biggest ballroom with a full stage, lighting and a separate ladies section. Ideal for large weddings.', 'approved', '2026-10-12 14:00:00'),
-(4, 'Juffair Events Hall',   'Capital',  'Juffair',    250,  550.000, 'Modern hall with catering kitchen and sound system, good for graduations and parties.', 'approved', '2026-10-20 16:00:00'),
-(2, 'Manama Community Hall', 'Capital',  'Manama',     120,  120.000, 'Simple and affordable hall in the centre of Manama, often used for fatiha and family gatherings.', 'approved', '2026-10-25 08:00:00'),
-(4, 'Arad Bay Hall',         'Muharraq', 'Arad',       300,  650.000, 'Hall with a sea view next to Arad Bay, suitable for weddings and engagements.', 'approved', '2026-11-02 12:00:00'),
-(2, 'Budaiya Garden Hall',   'Northern', 'Budaiya',    200,  400.000, 'Indoor hall with an outdoor garden area for evening events.', 'approved', '2026-11-08 17:00:00'),
-(4, 'Isa Town Majlis',       'Southern', 'Isa Town',    80,   90.000, 'Small majlis for condolences and family visits. Prayer room on site.', 'approved', '2026-11-15 10:30:00'),
-(2, 'Sitra Family Hall',     'Capital',  'Sitra',      180,  250.000, 'Family friendly hall with a separate ladies section and sound system.', 'approved', '2026-11-22 13:00:00'),
-(4, 'Hamad Town Hall',       'Northern', 'Hamad Town', 350,  600.000, 'Spacious hall with stage and catering, wheelchair access at the main entrance.', 'approved', '2026-12-01 15:00:00'),
-(4, 'Zallaq Beach Hall',     'Southern', 'Zallaq',     220,  700.000, 'Beach side hall. Pictures and licence still missing.', 'rejected', '2026-12-05 09:00:00');
+-- 10 real halls in Bahrain (names and areas from Google Maps).
+-- Capacity, price, facilities and occasions are sample values for the demo.
+-- 9 approved halls over the 4 governorates and 1 pending (id 3) for the admin demo.
+INSERT INTO halls (owner_id, name, governorate, area, capacity, price, description, image, status, created_at) VALUES
+(2, 'Fatima Kanoo Hall',                       'Capital',  'Manama',      500,  650.000, 'A well known banquet hall in Manama with a large open floor, cream walls and crystal chandeliers. Majlis seating runs along the walls, so the room works for both wedding receptions and condolence gatherings.', 'seed_hall_01.jpg', 'approved', '2026-10-01 10:00:00'),
+(4, 'Al Dhahrani Events Hall',                 'Northern', 'Zayed Town',  400,  350.000, 'A bright events hall in Zayed Town with marble floors, rows of crystal chandeliers and long sofa seating. It suits weddings, engagements and family gatherings, and is often used for condolences in the area.', 'seed_hall_02.jpg', 'approved', '2026-10-05 11:00:00'),
+(2, 'Bahrain Limo Hall',                       'Muharraq', 'Al Hidd',     250,  300.000, 'A neighbourhood wedding hall in Al Hidd with a decorated stage for the bride and groom and a separate ladies section. A practical choice for medium sized weddings, engagements and graduation parties.', 'seed_hall_03.jpg', 'pending', '2026-12-12 09:30:00'),
+(4, 'Marmaris Hall 5 & 6',                     'Capital',  'Manama',     1200, 1200.000, 'One of the large luxury wedding halls in Manama, on Highway 35. The hall has a marble aisle, flower arches, hanging crystal decoration and lounge seating, with full catering and a stage. Best for big weddings and engagement parties.', 'seed_hall_04.jpg', 'approved', '2026-10-12 14:00:00'),
+(2, 'Ebrahim Kanoo Events Hall',               'Capital',  'Manama',      600,  500.000, 'An elegant events hall in Manama with a carved stone front and a traditional arched entrance. The main hall hosts weddings and condolences as well as cultural and community events, with a stage and sound system.', 'seed_hall_05.jpg', 'approved', '2026-10-20 16:00:00'),
+(4, 'Shaikhan bin Ahmed Al Farsi Events Hall', 'Southern', 'Riffa',       800,  450.000, 'A spacious events hall in Riffa with a mosque next door and a very large car park. The main hall has rows of majlis seating under chandeliers and can also be set with round tables for dinners.', 'seed_hall_06.jpg', 'approved', '2026-10-25 08:00:00'),
+(2, 'Sabika Al-Ansari Multipurpose Hall',      'Southern', 'Isa Town',    700,  400.000, 'A multipurpose hall in Isa Town attached to a large mosque, finished with carved gold ceilings and marble floors. It is used for weddings, condolences and community gatherings, with a separate section for ladies.', 'seed_hall_07.jpg', 'approved', '2026-11-02 12:00:00'),
+(4, 'Al Hassan Hall – Busaiteen',              'Muharraq', 'Busaiteen',   300,  120.000, 'A community hall in Busaiteen that is part of a large mosque complex with a Quran centre. It is mainly used for condolences and family gatherings, and has plenty of parking away from the houses.', 'seed_hall_08.jpg', 'approved', '2026-11-08 17:00:00'),
+(2, 'Al Bujairiya Hall – East Hidd',           'Muharraq', 'East Hidd',   350,  280.000, 'A new and modern hall in East Hidd next to the local mosque, with bright rooms, beige sofas and large windows. Suitable for weddings, engagements, graduations and condolences, with a separate ladies section.', 'seed_hall_09.jpg', 'approved', '2026-11-15 10:30:00'),
+(4, 'West Riffa Community Events Hall',        'Southern', 'West Riffa',  450,  180.000, 'A community events hall for the families of West Riffa, in a white two storey building with arched windows. It is mainly used for condolences, local wedding receptions and family gatherings at a low price.', 'seed_hall_10.jpg', 'approved', '2026-11-22 13:00:00');
 
+-- Facility ids: 1 Parking, 2 Air Conditioning, 3 Catering, 4 Stage,
+-- 5 Sound System, 6 Separate Ladies Section, 7 Prayer Room, 8 Wheelchair Access
 INSERT INTO hall_facilities (hall_id, facility_id) VALUES
-(1,1),(1,2),(1,3),(1,4),(1,5),(1,6),
-(2,1),(2,2),(2,5),(2,7),
-(3,1),(3,2),(3,7),
-(4,1),(4,2),(4,3),(4,4),(4,5),(4,6),(4,7),(4,8),
-(5,1),(5,2),(5,3),(5,5),(5,8),
-(6,1),(6,2),(6,7),(6,8),
-(7,1),(7,2),(7,3),(7,4),(7,5),
-(8,1),(8,2),(8,3),(8,6),
-(9,1),(9,2),(9,7),
-(10,1),(10,2),(10,5),(10,6),(10,7),
-(11,1),(11,2),(11,3),(11,4),(11,5),(11,6),(11,8),
-(12,1),(12,3),(12,4);
+(1,1),(1,2),(1,3),(1,7),(1,8),
+(2,1),(2,2),(2,3),(2,7),(2,8),
+(3,1),(3,2),(3,4),(3,5),(3,6),(3,8),
+(4,1),(4,2),(4,3),(4,4),(4,5),(4,6),(4,8),
+(5,1),(5,2),(5,3),(5,4),(5,5),(5,7),
+(6,1),(6,2),(6,3),(6,5),(6,7),(6,8),
+(7,1),(7,2),(7,3),(7,6),(7,7),(7,8),
+(8,1),(8,2),(8,6),(8,7),(8,8),
+(9,1),(9,2),(9,3),(9,6),(9,7),(9,8),
+(10,1),(10,2),(10,3),(10,5),(10,7);
 
+-- Occasion ids: 1 Wedding, 2 Condolence (Fatiha), 3 Graduation,
+-- 4 Family Gathering, 5 Engagement, 6 Other
 INSERT INTO hall_occasions (hall_id, occasion_id) VALUES
-(1,1),(1,4),(1,5),
-(2,3),(2,4),(2,6),
-(3,2),(3,4),
+(1,1),(1,2),(1,4),(1,5),
+(2,1),(2,2),(2,4),(2,5),
+(3,1),(3,3),(3,4),(3,5),(3,6),
 (4,1),(4,3),(4,5),(4,6),
-(5,3),(5,4),(5,5),(5,6),
-(6,2),(6,4),(6,6),
-(7,1),(7,4),(7,5),
-(8,1),(8,4),(8,5),
-(9,2),(9,4),
-(10,2),(10,4),(10,6),
-(11,1),(11,3),(11,4),(11,5),
-(12,1),(12,5);
+(5,1),(5,2),(5,3),(5,4),(5,6),
+(6,1),(6,2),(6,4),(6,5),(6,6),
+(7,1),(7,2),(7,3),(7,4),(7,6),
+(8,2),(8,4),(8,6),
+(9,1),(9,2),(9,3),(9,4),(9,5),
+(10,1),(10,2),(10,4),(10,6);
 
--- Bookings in every status (demo period: December 2026 to February 2027).
+-- Bookings in every status (demo period: mid December 2026 to February 2027).
 -- Bookings 1 and 2 ask for the same hall, date and slot, so accepting one
 -- should automatically reject the other.
 INSERT INTO bookings (hall_id, customer_id, occasion_id, event_date, time_slot, guests, notes, status) VALUES
-(1,  3, 1, '2027-01-15', 'Evening', 350, 'Wedding reception, we need the stage.', 'pending'),
-(1,  5, 5, '2027-01-15', 'Evening', 200, 'Engagement party.', 'pending'),
-(1,  6, 4, '2026-12-26', 'Evening', 150, NULL, 'accepted'),
-(2,  3, 3, '2027-01-08', 'Morning', 120, 'Graduation lunch for my son.', 'accepted'),
-(2,  7, 4, '2027-01-08', 'Evening',  90, NULL, 'pending'),
-(4,  5, 1, '2027-02-05', 'Evening', 550, 'Wedding, ladies section needed.', 'accepted'),
-(4,  6, 5, '2027-02-05', 'Evening', 300, NULL, 'rejected'),
-(5,  7, 3, '2026-12-30', 'Morning', 200, NULL, 'cancelled'),
-(6,  3, 2, '2026-12-21', 'Morning', 100, 'Fatiha, morning only.', 'accepted'),
-(6,  6, 2, '2026-12-22', 'Morning',  80, NULL, 'pending'),
-(7,  5, 4, '2027-01-22', 'Evening', 250, NULL, 'pending'),
-(8,  7, 5, '2027-01-29', 'Evening', 180, NULL, 'accepted'),
-(9,  3, 2, '2027-01-03', 'Morning',  60, NULL, 'cancelled'),
-(10, 6, 4, '2027-02-12', 'Morning', 150, NULL, 'rejected'),
-(11, 5, 1, '2027-02-19', 'Evening', 320, NULL, 'pending'),
-(1,  3, 4, '2026-12-05', 'Evening', 200, NULL, 'accepted'),
-(5,  3, 4, '2027-01-10', 'Evening', 120, 'Birthday dinner for the family.', 'pending');
+(1,  3, 1, '2027-01-15', 'Evening',  400, 'Wedding reception for my brother.', 'pending'),
+(1,  5, 5, '2027-01-15', 'Evening',  250, 'Engagement party.', 'pending'),
+(1,  6, 4, '2026-12-26', 'Evening',  200, NULL, 'accepted'),
+(5,  3, 3, '2027-01-08', 'Morning',  300, 'Graduation lunch for my son.', 'accepted'),
+(5,  7, 4, '2027-01-08', 'Evening',  150, NULL, 'pending'),
+(4,  5, 1, '2027-02-05', 'Evening', 1000, 'Wedding, ladies section needed.', 'accepted'),
+(4,  6, 5, '2027-02-05', 'Evening',  400, NULL, 'rejected'),
+(2,  7, 4, '2026-12-30', 'Morning',  200, NULL, 'cancelled'),
+(8,  3, 2, '2026-12-21', 'Morning',  250, 'Fatiha, morning only.', 'accepted'),
+(8,  6, 2, '2026-12-22', 'Morning',  200, NULL, 'pending'),
+(9,  5, 4, '2027-01-22', 'Evening',  300, NULL, 'pending'),
+(6,  7, 1, '2027-01-29', 'Evening',  700, NULL, 'accepted'),
+(10, 3, 2, '2027-01-03', 'Morning',  300, NULL, 'cancelled'),
+(7,  3, 4, '2027-02-12', 'Morning',  400, NULL, 'rejected'),
+(2,  5, 1, '2027-02-19', 'Evening',  380, NULL, 'pending'),
+(1,  3, 4, '2026-12-14', 'Evening',  200, NULL, 'accepted'),
+(6,  3, 4, '2027-01-10', 'Evening',  300, 'Birthday dinner for the family.', 'pending');
 
 -- Days the owners closed their halls
 INSERT INTO blocked_dates (hall_id, blocked_date) VALUES
 (1, '2026-12-31'), (1, '2027-01-01'),
-(2, '2027-01-20'),
+(5, '2027-01-20'),
 (4, '2027-01-25'),
-(6, '2026-12-25'),
-(8, '2027-02-01');
+(8, '2026-12-25'),
+(6, '2027-02-01');
