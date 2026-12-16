@@ -37,6 +37,7 @@ a {
 
 .site-header nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
 }
 
@@ -82,6 +83,58 @@ a {
 
 .btn:hover {
     background-color: #6d4615;
+}
+
+/* Smaller button, used inside tables */
+.btn-small {
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+/* Red button for delete / reject / cancel */
+.btn-danger {
+    background-color: #c0392b;
+}
+
+.btn-danger:hover {
+    background-color: #962d22;
+}
+
+/* Green button for accept / approve */
+.btn-success {
+    background-color: #2e7d32;
+}
+
+.btn-success:hover {
+    background-color: #1e5e24;
+}
+
+/* Light button for less important links (Back, Edit, View) */
+.btn-light {
+    background-color: #efe7da;
+    color: #3b2a1a;
+}
+
+.btn-light:hover {
+    background-color: #e0d3bf;
+}
+
+.btn:disabled {
+    background-color: #bbb;
+    cursor: not-allowed;
+}
+
+/* Buttons next to each other in a table cell */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* A form that only holds one button (POST actions in tables) */
+.inline-form {
+    display: inline;
+    margin: 0;
 }
 
 /* ---------- Forms ---------- */
@@ -141,6 +194,51 @@ a {
     color: #1e5e24;
 }
 
+.alert-warning {
+    background-color: #fff3cd;
+    color: #7a5b00;
+}
+
+/* Wider form box for the hall form and profile page */
+.form-box.wide {
+    max-width: 700px;
+}
+
+.form-box h2 {
+    margin-top: 28px;
+    font-size: 20px;
+}
+
+/* Group of checkboxes (facilities, occasions) */
+.check-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 6px;
+}
+
+.check-list label,
+.form-box .check-list label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    font-weight: normal;
+}
+
+.form-box .check-list input {
+    width: auto;
+    margin: 0;
+}
+
+/* Current picture preview in the hall form */
+.current-image {
+    display: block;
+    max-width: 200px;
+    margin-top: 6px;
+    border-radius: 6px;
+}
+
 /* ---------- Search / filter bar ---------- */
 .filter-bar {
     display: flex;
@@ -155,6 +253,44 @@ a {
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
+}
+
+/* Facility checkboxes take a full row in the filter bar */
+.filter-bar .check-list {
+    flex-basis: 100%;
+}
+
+.filter-bar .check-list input {
+    flex: none;
+}
+
+.filter-bar .btn-light {
+    text-align: center;
+}
+
+.results-count {
+    margin: 0 0 16px;
+    color: #555;
+}
+
+/* Status filter links (tabs) */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tabs a {
+    padding: 6px 14px;
+    border-radius: 16px;
+    background-color: #fff;
+    text-decoration: none;
+}
+
+.tabs a.active {
+    background-color: #8a5a1f;
+    color: #fff;
 }
 
 /* ---------- Hall cards ---------- */
@@ -256,6 +392,134 @@ th {
     color: #8a5a1f;
 }
 
+/* ---------- Hall details page (two columns) ---------- */
+.hall-detail {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.hall-detail .hall-image {
+    flex: 1 1 50%;
+}
+
+.hall-detail .hall-image img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 8px;
+    background-color: #e9e2d6;
+}
+
+.hall-detail .hall-info {
+    flex: 1 1 50%;
+    padding: 16px;
+    background-color: #fff;
+    border-radius: 8px;
+}
+
+.hall-info h1 {
+    margin-top: 0;
+}
+
+.hall-info ul {
+    margin: 4px 0 12px;
+    padding-left: 20px;
+}
+
+/* Calendar + booking form side by side */
+.hall-columns {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.hall-columns .calendar-box {
+    flex: 1 1 60%;
+    min-width: 0;
+}
+
+.hall-columns .form-box {
+    flex: 1 1 40%;
+    margin: 0;
+}
+
+/* ---------- Availability calendar ---------- */
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.calendar-nav h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.calendar {
+    table-layout: fixed;
+}
+
+.calendar th,
+.calendar td {
+    padding: 4px;
+    text-align: center;
+    vertical-align: top;
+    border: 1px solid #eee;
+}
+
+.calendar td {
+    height: 64px;
+    font-size: 12px;
+}
+
+.calendar .day-number {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.calendar .slot {
+    display: block;
+    margin-top: 2px;
+    border-radius: 4px;
+}
+
+.calendar .free    { background-color: #e8f5e9; }
+.calendar .pending { background-color: #fff3cd; }
+.calendar .booked  { background-color: #f8c9c4; }
+.calendar td.blocked { background-color: #ddd; color: #555; }
+.calendar td.past    { opacity: 0.4; }
+.calendar td.empty   { background-color: transparent; border: none; }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.legend span {
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.legend .past-key {
+    background-color: #fff;
+    opacity: 0.5;
+}
+
+.legend .blocked-key {
+    background-color: #ddd;
+}
+
+/* Message under the date field (filled by js/booking.js) */
+#availability-message {
+    margin-top: 6px;
+    font-size: 14px;
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
     text-align: center;
@@ -279,11 +543,33 @@ th {
     .card {
         flex-basis: 100%;               /* 1 per row */
     }
+    .container {
+        padding: 16px 12px;
+    }
+    .hall-detail,
+    .hall-columns {
+        flex-direction: column;         /* stack the columns */
+    }
+    .calendar td {
+        height: 52px;
+        font-size: 10px;
+    }
+    .calendar th,
+    .calendar td {
+        padding: 2px;
+    }
+    .calendar .day-number {
+        font-size: 12px;
+    }
 }
 
 /* Tablet styles */
 @media only screen and (min-width: 481px) and (max-width: 768px) {
     .card {
         flex-basis: calc(50% - 20px);   /* 2 per row */
+    }
+    .hall-detail,
+    .hall-columns {
+        flex-direction: column;
     }
 }

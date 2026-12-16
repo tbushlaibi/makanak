@@ -31,4 +31,19 @@ function require_role($roles) {
 function e($text) {
     return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
 }
+
+// Saves a one-time message in the session, to show it after a redirect
+// Example:  set_flash("Hall saved.");  header("Location: dashboard.php");
+function set_flash($text) {
+    $_SESSION['flash'] = $text;
+}
+
+// Prints the saved message (if there is one) and then removes it,
+// so it only appears once
+function show_flash() {
+    if (isset($_SESSION['flash'])) {
+        echo '<div class="alert alert-success">' . e($_SESSION['flash']) . '</div>';
+        unset($_SESSION['flash']);
+    }
+}
 ?>
