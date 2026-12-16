@@ -162,6 +162,7 @@ a {
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 15px;
+    font-family: inherit;
 }
 
 .form-box .btn {
@@ -539,6 +540,11 @@ th {
     }
     .filter-bar {
         flex-direction: column;
+    }
+    /* In a column, flex-basis would set the height, so reset it */
+    .filter-bar input,
+    .filter-bar select {
+        flex: none;
     }
     .card {
         flex-basis: 100%;               /* 1 per row */
