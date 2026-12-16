@@ -238,7 +238,6 @@ textarea:focus-visible {
 .badge-accepted  { background-color: var(--c-free); color: var(--c-free-ink); }
 .badge-rejected,
 .badge-cancelled { background-color: var(--c-booked); color: var(--c-booked-ink); }
-.badge-venue     { background-color: var(--c-sand); color: var(--c-brown-2); text-transform: none; }
 
 /* ---------- Alerts (flash messages and form errors) ---------- */
 .alert {
@@ -459,7 +458,7 @@ textarea:focus-visible {
 
 .filter-fields {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     align-items: end;
 }
@@ -629,7 +628,7 @@ textarea:focus-visible {
 }
 
 .card-body h2 {
-    margin: 8px 0 8px;
+    margin: 0 0 8px;
     font-size: 20px;
 }
 
@@ -714,8 +713,9 @@ textarea:focus-visible {
         grid-template-columns: 1fr 1fr;
         gap: 12px;
     }
-    .filter-fields select {
-        padding: 0 6px;
+    /* Occasion on its own row, then price and guests side by side */
+    .filter-fields .field-occasion {
+        grid-column: 1 / -1;
     }
     .filter-buttons {
         flex-basis: 100%;
@@ -747,9 +747,6 @@ textarea:focus-visible {
     }
     .hero-search .field:not(.field-grow) {
         flex: 1;
-    }
-    .filter-fields {
-        grid-template-columns: 1fr 1fr;
     }
     .cards {
         grid-template-columns: 1fr 1fr;
@@ -1140,7 +1137,7 @@ table:not(.calendar) td.notes {
 }
 
 .hall-main h1 {
-    margin: 8px 0 8px;
+    margin: 0 0 8px;
 }
 
 .hall-description {

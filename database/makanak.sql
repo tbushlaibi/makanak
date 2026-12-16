@@ -41,7 +41,6 @@ CREATE TABLE halls (
     area         VARCHAR(100) NOT NULL,           -- e.g. Riffa, Saar, Juffair
     capacity     INT NOT NULL,
     price        DECIMAL(10,3) NOT NULL,          -- price per slot in BHD (full day = price x 1.5)
-    venue_type   ENUM('Events Hall','Community Hall','Multipurpose Hall','Condolence Hall') NOT NULL DEFAULT 'Events Hall',
     phone        VARCHAR(20)  DEFAULT NULL,       -- hall phone, e.g. +973 1712 3456 (optional)
     map_url      VARCHAR(500) DEFAULT NULL,       -- link to the hall's Google Maps listing (optional)
     description  TEXT,
@@ -56,7 +55,6 @@ CREATE INDEX idx_halls_governorate ON halls(governorate);
 CREATE INDEX idx_halls_price       ON halls(price);
 CREATE INDEX idx_halls_capacity    ON halls(capacity);
 CREATE INDEX idx_halls_status      ON halls(status);
-CREATE INDEX idx_halls_venue_type  ON halls(venue_type);
 
 -- ------------------------------------------------------------
 -- FACILITIES and HALL_FACILITIES (M:N)
@@ -165,11 +163,6 @@ INSERT INTO halls (owner_id, name, governorate, area, capacity, price, descripti
 (4, 'Al Hassan Hall – Busaiteen',              'Muharraq', 'Busaiteen',    120,   80.000, 'A community hall in Busaiteen that is part of a large mosque complex with a Quran centre. It is mainly used for condolences and family gatherings, and has plenty of parking away from the houses.', 'seed_hall_08.jpg', 'approved', '2026-11-08 17:00:00'),
 (2, 'Al Bujairiya Hall – East Hidd',           'Muharraq', 'East Hidd',    150,  150.000, 'A new and modern hall in East Hidd next to the local mosque. It is mostly used for condolences and funeral gatherings, with bright rooms, long rows of sofas and a separate ladies section.', 'seed_hall_09.jpg', 'approved', '2026-11-15 10:30:00'),
 (4, 'West Riffa Community Events Hall',        'Southern', 'West Riffa',   180,  100.000, 'A community events hall for the families of West Riffa, in a white two storey building with arched windows. It is mainly used for condolences, local wedding receptions and family gatherings at a low price.', 'seed_hall_10.jpg', 'approved', '2026-11-22 13:00:00');
-
--- Venue types (every other hall keeps the default 'Events Hall')
-UPDATE halls SET venue_type = 'Multipurpose Hall' WHERE id IN (5, 7);
-UPDATE halls SET venue_type = 'Community Hall'    WHERE id IN (8, 10);
-UPDATE halls SET venue_type = 'Condolence Hall'   WHERE id = 9;
 
 -- Phone numbers and map links, both taken from each hall's Google Maps listing.
 -- Halls 5, 7 and 8 show no phone number on Google Maps, so their phone stays NULL.

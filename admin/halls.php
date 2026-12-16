@@ -81,13 +81,12 @@ include '../includes/header.php';
     <div class="table-wrap">
     <table>
         <thead>
-            <tr><th>Hall</th><th>Type</th><th>Owner</th><th>Area</th><th>Capacity</th><th>Price (BHD)</th><th>Status</th><th>Actions</th></tr>
+            <tr><th>Hall</th><th>Owner</th><th>Area</th><th>Capacity</th><th>Price (BHD)</th><th>Status</th><th>Actions</th></tr>
         </thead>
         <tbody>
         <?php foreach ($halls as $h): ?>
             <tr>
                 <td><?= e($h['name']) ?></td>
-                <td><?= e($h['venue_type']) ?></td>
                 <td><?= e($h['owner_name']) ?></td>
                 <td><?= e($h['area']) ?>, <?= e($h['governorate']) ?></td>
                 <td><?= (int)$h['capacity'] ?></td>

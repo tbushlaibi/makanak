@@ -13,7 +13,6 @@ $governorate = $_GET['governorate'] ?? '';
 $max_price   = $_GET['max_price'] ?? '';
 $min_guests  = $_GET['min_guests'] ?? '';
 $occasion    = $_GET['occasion'] ?? '';
-$venue_type  = $_GET['venue_type'] ?? '';
 $sort        = $_GET['sort'] ?? 'newest';
 
 // Ticked facilities: keep only whole numbers
@@ -51,10 +50,6 @@ if (ctype_digit($occasion)) {
     // The hall must accept this occasion
     $sql .= " AND id IN (SELECT hall_id FROM hall_occasions WHERE occasion_id = ?)";
     $params[] = $occasion;
-}
-if (in_array($venue_type, $venue_types)) {
-    $sql .= " AND venue_type = ?";
-    $params[] = $venue_type;
 }
 if (count($facilities) > 0) {
     // The hall must have ALL the ticked facilities:
@@ -119,21 +114,12 @@ include 'includes/header.php';
 
     <div class="filter-panel">
         <div class="filter-fields">
-            <div class="field">
+            <div class="field field-occasion">
                 <label for="occasion">Occasion</label>
                 <select id="occasion" name="occasion">
                     <option value="">Any occasion</option>
                     <?php foreach ($all_occasions as $o): ?>
                         <option value="<?= (int)$o['id'] ?>" <?= $occasion == $o['id'] ? 'selected' : '' ?>><?= e($o['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="field">
-                <label for="venue_type">Venue type</label>
-                <select id="venue_type" name="venue_type">
-                    <option value="">Any venue type</option>
-                    <?php foreach ($venue_types as $t): ?>
-                        <option value="<?= $t ?>" <?= $venue_type == $t ? 'selected' : '' ?>><?= $t ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -202,7 +188,6 @@ include 'includes/header.php';
                     <span class="price-badge"><?= number_format($hall['price'], 3) ?> BHD <small>per slot</small></span>
                 </div>
                 <div class="card-body">
-                    <span class="badge badge-venue"><?= e($hall['venue_type']) ?></span>
                     <!-- The link covers the whole card (see .card-link in style.css) -->
                     <h2><a class="card-link" href="hall.php?id=<?= (int)$hall['id'] ?>"><?= e($hall['name']) ?></a></h2>
                     <p class="meta"><?= icon('location') ?> <?= e($hall['area']) ?>, <?= e($hall['governorate']) ?></p>

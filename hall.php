@@ -210,7 +210,6 @@ include 'includes/header.php';
 <div class="hall-layout">
     <!-- Left column: details and calendar -->
     <div class="hall-main">
-        <span class="badge badge-venue"><?= e($hall['venue_type']) ?></span>
         <h1><?= e($hall['name']) ?></h1>
         <p class="meta"><?= icon('location') ?> <?= e($hall['area']) ?>, <?= e($hall['governorate']) ?> Governorate</p>
         <p class="meta"><?= icon('people') ?> Up to <?= (int)$hall['capacity'] ?> guests</p>

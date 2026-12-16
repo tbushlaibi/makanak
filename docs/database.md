@@ -34,7 +34,6 @@ A hall that an owner lists on the site.
 | `governorate` | ENUM('Capital','Muharraq','Northern','Southern') | index | |
 | `area` | VARCHAR(100) | | e.g. Saar, Riffa |
 | `capacity` | INT | index | Maximum guests (1 to 1000 in the hall form; the sample halls are 120 to 400) |
-| `venue_type` | ENUM('Events Hall','Community Hall','Multipurpose Hall','Condolence Hall') NOT NULL DEFAULT 'Events Hall' | index | Used by the Venue type filter on the home page |
 | `phone` | VARCHAR(20) | | Optional hall phone, saved as `+973 1234 5678`. Shown on the hall page as a tap-to-call link. The owner's own name and phone are never shown on the public page. |
 | `map_url` | VARCHAR(500) | | Optional link to the hall's Google Maps listing (only Google Maps hosts are accepted). Shown as a "View on Google Maps" button. |
 | `price` | DECIMAL(10,3) | index | BHD per slot (Morning or Evening), 3 decimals like the Bahraini dinar. A full day costs `price × 1.5` |
@@ -60,7 +59,7 @@ Which hall has which facility.
 | `facility_id` | INT | PK (part 2), FK → `facilities.id` ON DELETE CASCADE |
 
 ### `occasion_types`
-List of occasions (Wedding, Funeral / Condolence (Fatiha), Graduation, Family Gathering, Engagement, Other). A funeral and a condolence (Fatiha) are the same event in Bahrain, so there is only one occasion for both. The venue type `Condolence Hall` (in `halls`) is a different thing: it describes the place, not the event.
+List of occasions (Wedding, Funeral / Condolence (Fatiha), Graduation, Family Gathering, Engagement, Other). A funeral and a condolence (Fatiha) are the same event in Bahrain, so there is only one occasion for both.
 
 | Column | Type | Key |
 |---|---|---|
@@ -115,7 +114,6 @@ Days an owner closes a hall.
 | Index | Used by |
 |---|---|
 | `idx_halls_governorate`, `idx_halls_price`, `idx_halls_capacity` | Home page filters |
-| `idx_halls_venue_type` | Venue type filter on the home page |
 | `idx_halls_status` | Only approved halls are public; admin status filter |
 | `idx_bookings_hall_date` on `(hall_id, event_date)` | Calendar, availability API, double-booking check |
 | Primary keys of the link tables | Facility and occasion filters, hall details |
@@ -130,7 +128,7 @@ Days an owner closes a hall.
 | Entity | Type | Key attribute (underline) | Other attributes |
 |---|---|---|---|
 | USER | Strong | `id` | full_name, email, phone, password, role, created_at |
-| HALL | Strong | `id` | name, governorate, area, venue_type, capacity, price, phone, map_url, description, image, status, created_at |
+| HALL | Strong | `id` | name, governorate, area, capacity, price, phone, map_url, description, image, status, created_at |
 | FACILITY | Strong | `id` | name |
 | OCCASION_TYPE | Strong | `id` | name |
 | BOOKING | Associative entity (diamond inside a rectangle) | `id` | event_date, time_slot, guests, notes, total_price, status, created_at |
