@@ -58,13 +58,19 @@ include '../includes/header.php';
 <?php show_flash(); ?>
 
 <form method="GET" action="" class="filter-bar">
-    <input type="text" name="search" placeholder="Hall name, area or owner" value="<?= e($search) ?>">
-    <select name="status">
-        <option value="">All statuses</option>
-        <?php foreach (['pending', 'approved', 'rejected'] as $s): ?>
-            <option value="<?= $s ?>" <?= $status == $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-        <?php endforeach; ?>
-    </select>
+    <div class="field field-grow">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" placeholder="Hall name, area or owner" value="<?= e($search) ?>">
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All statuses</option>
+            <?php foreach (['pending', 'approved', 'rejected'] as $s): ?>
+                <option value="<?= $s ?>" <?= $status == $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
     <button type="submit" class="btn">Search</button>
     <a href="halls.php" class="btn btn-light">Clear</a>
 </form>

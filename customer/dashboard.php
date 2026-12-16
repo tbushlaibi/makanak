@@ -36,11 +36,29 @@ $stmt = $conn->prepare("SELECT bookings.*, halls.name AS hall_name, occasion_typ
 $stmt->execute([$_SESSION['user_id']]);
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// Numbers for the stat cards at the top
+$pending_count  = 0;
+$upcoming_count = 0;
+foreach ($bookings as $b) {
+    if ($b['status'] == 'pending') {
+        $pending_count++;
+    }
+    if ($b['status'] == 'accepted' && $b['event_date'] > $today) {
+        $upcoming_count++;
+    }
+}
+
 $page_title = "My Bookings";
 include '../includes/header.php';
 ?>
 <h1>My Bookings</h1>
 <?php show_flash(); ?>
+
+<section class="stats">
+    <div class="stat"><span class="stat-icon"><?= icon('calendar') ?></span><div><strong><?= count($bookings) ?></strong><span>All bookings</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('clock') ?></span><div><strong><?= $pending_count ?></strong><span>Waiting for the owner</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('check') ?></span><div><strong><?= $upcoming_count ?></strong><span>Accepted and coming up</span></div></div>
+</section>
 
 <?php if (count($bookings) == 0): ?>
     <p>You have no bookings yet. <a href="../index.php">Browse halls</a> to make one.</p>

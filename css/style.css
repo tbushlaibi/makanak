@@ -915,103 +915,179 @@ textarea:focus-visible {
     }
 }
 
-/* Admin search bars */
-/* ---------- Search / filter bar ---------- */
-.filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+/* ==========================================================
+   DASHBOARDS: stat cards, search bars, tabs, tables
+   ========================================================== */
+
+/* Stat cards with an icon */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
     margin-bottom: 24px;
 }
 
-.filter-bar input,
-.filter-bar select {
-    flex: 1 1 180px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
-/* Facility checkboxes take a full row in the filter bar */
-.filter-bar .check-list {
-    flex-basis: 100%;
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--c-sand);
+    color: var(--c-primary);
 }
 
-.filter-bar .check-list input {
-    flex: none;
+.stat-icon .icon {
+    width: 24px;
+    height: 24px;
 }
 
-.filter-bar .btn-light {
-    text-align: center;
+.stat strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--c-brown);
 }
 
+.stat span {
+    color: var(--c-muted);
+    font-size: 15px;
+}
+
+/* Search bar on the admin pages */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+}
+
+.filter-bar .field-grow {
+    flex: 1 1 240px;
+}
+
+.filter-bar .field label {
+    color: var(--c-muted);
+}
 
 /* Status filter links (tabs) */
 .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .tabs a {
-    padding: 6px 14px;
-    border-radius: 16px;
-    background-color: #fff;
+    padding: 6px 16px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background-color: var(--c-white);
+    color: var(--c-ink);
     text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.tabs a:hover {
+    background-color: var(--c-sand);
 }
 
 .tabs a.active {
-    background-color: #8a5a1f;
-    color: #fff;
+    background-color: var(--c-primary);
+    border-color: var(--c-primary);
+    color: var(--c-white);
 }
 
-/* ==========================================================
-   TABLES AND DASHBOARDS (restyled in a later step)
-   ========================================================== */
-/* ---------- Tables ---------- */
+/* Tables: inside .table-wrap so they scroll on their own on small screens */
 .table-wrap {
     overflow-x: auto;
+    margin-bottom: 24px;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #fff;
-    margin-bottom: 24px;
+    font-size: 15px;
 }
 
 th, td {
-    padding: 10px;
-    border-bottom: 1px solid #eee;
+    padding: 12px 16px;
     text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--c-line);
 }
 
 th {
-    background-color: #efe7da;
+    background-color: var(--c-sand);
+    color: var(--c-brown);
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-/* ---------- Admin statistics ---------- */
-.stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
+table:not(.calendar) tbody tr:last-child td {
+    border-bottom: none;
 }
 
-.stat {
-    flex: 1 1 200px;
-    padding: 16px;
-    background-color: #fff;
-    border-radius: 8px;
-    text-align: center;
+/* Zebra rows and a highlight on hover */
+table:not(.calendar) tbody tr:nth-child(even) {
+    background-color: #fcfaf7;
 }
 
-.stat span {
-    display: block;
-    font-size: 32px;
-    font-weight: bold;
-    color: #8a5a1f;
+table:not(.calendar) tbody tr:hover {
+    background-color: #f6efe3;
+}
+
+td a {
+    font-weight: 500;
+}
+
+/* Desktop: keep the buttons of one row on one line */
+@media only screen and (min-width: 769px) {
+    td .actions {
+        flex-wrap: nowrap;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .stat {
+        padding: 16px;
+    }
+    .filter-bar {
+        padding: 16px;
+    }
+    .filter-bar .field,
+    .filter-bar .btn {
+        flex: 1 1 100%;
+    }
+    th, td {
+        padding: 10px 12px;
+    }
 }
 
 /* ==========================================================
@@ -1163,6 +1239,14 @@ th {
 .availability-error { color: #b3261e; }
 
 /* ---------- Availability calendar ---------- */
+/* The calendar is a table too, but without the box around it */
+.calendar-box .table-wrap {
+    margin-bottom: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
 .calendar-box {
     margin-top: 40px;
 }

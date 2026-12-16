@@ -26,11 +26,28 @@ $stmt = $conn->prepare("SELECT bookings.*, halls.name AS hall_name, users.full_n
 $stmt->execute([$_SESSION['user_id']]);
 $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// Numbers for the stat cards at the top
+$approved_count = 0;
+$waiting_count  = 0;
+foreach ($halls as $h) {
+    if ($h['status'] == 'approved') {
+        $approved_count++;
+    }
+    $waiting_count += $h['pending_count'];
+}
+
 $page_title = "My Halls";
 include '../includes/header.php';
 ?>
 <h1>My Halls</h1>
 <?php show_flash(); ?>
+
+<section class="stats">
+    <div class="stat"><span class="stat-icon"><?= icon('hall') ?></span><div><strong><?= count($halls) ?></strong><span>My halls</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('check') ?></span><div><strong><?= $approved_count ?></strong><span>Approved halls</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('clock') ?></span><div><strong><?= $waiting_count ?></strong><span>Requests waiting</span></div></div>
+</section>
+
 <p><a class="btn" href="hall_form.php">Add a new hall</a></p>
 
 <?php if (count($halls) == 0): ?>

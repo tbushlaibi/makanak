@@ -74,13 +74,19 @@ include '../includes/header.php';
 <?php show_flash(); ?>
 
 <form method="GET" action="" class="filter-bar">
-    <input type="text" name="search" placeholder="Name or email" value="<?= e($search) ?>">
-    <select name="role">
-        <option value="">All roles</option>
-        <?php foreach (['customer', 'owner', 'admin'] as $r): ?>
-            <option value="<?= $r ?>" <?= $role == $r ? 'selected' : '' ?>><?= ucfirst($r) ?></option>
-        <?php endforeach; ?>
-    </select>
+    <div class="field field-grow">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" placeholder="Name or email" value="<?= e($search) ?>">
+    </div>
+    <div class="field">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+            <option value="">All roles</option>
+            <?php foreach (['customer', 'owner', 'admin'] as $r): ?>
+                <option value="<?= $r ?>" <?= $role == $r ? 'selected' : '' ?>><?= ucfirst($r) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
     <button type="submit" class="btn">Search</button>
     <a href="users.php" class="btn btn-light">Clear</a>
 </form>

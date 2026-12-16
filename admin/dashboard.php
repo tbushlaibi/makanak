@@ -49,10 +49,10 @@ include '../includes/header.php';
 <?php show_flash(); ?>
 
 <section class="stats">
-    <div class="stat"><span><?= $total_users ?></span>Users</div>
-    <div class="stat"><span><?= $total_halls ?></span>Approved halls</div>
-    <div class="stat"><span><?= $pending_halls ?></span>Halls to review</div>
-    <div class="stat"><span><?= $total_bookings ?></span>Bookings</div>
+    <div class="stat"><span class="stat-icon"><?= icon('user') ?></span><div><strong><?= $total_users ?></strong><span>Users</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('hall') ?></span><div><strong><?= $total_halls ?></strong><span>Approved halls</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('clock') ?></span><div><strong><?= $pending_halls ?></strong><span>Halls to review</span></div></div>
+    <div class="stat"><span class="stat-icon"><?= icon('calendar') ?></span><div><strong><?= $total_bookings ?></strong><span>Bookings</span></div></div>
 </section>
 
 <p class="actions">
