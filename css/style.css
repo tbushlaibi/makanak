@@ -486,9 +486,9 @@ th {
     border-radius: 4px;
 }
 
-.calendar .free    { background-color: #e8f5e9; }
-.calendar .pending { background-color: #fff3cd; }
-.calendar .booked  { background-color: #f8c9c4; }
+.calendar .free,    .legend .free    { background-color: #e8f5e9; }
+.calendar .pending, .legend .pending { background-color: #fff3cd; }
+.calendar .booked,  .legend .booked  { background-color: #f8c9c4; }
 .calendar td.blocked { background-color: #ddd; color: #555; }
 .calendar td.past    { opacity: 0.4; }
 .calendar td.empty   { background-color: transparent; border: none; }
