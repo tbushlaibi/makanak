@@ -31,9 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete_id'])) {
         $stmt->execute([$user['id'], $admin_id]);
 
         foreach ($images as $img) {
-            if (file_exists('../uploads/' . $img['image'])) {
-                unlink('../uploads/' . $img['image']);
-            }
+            delete_hall_picture($img['image']);   // demo pictures are kept
         }
         set_flash("The user " . $user['full_name'] . " was deleted.");
     }

@@ -15,10 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete_id'])) {
         $stmt = $conn->prepare("DELETE FROM halls WHERE id = ?");
         $stmt->execute([$hall['id']]);
 
-        // Delete the picture file too
-        if ($hall['image'] && file_exists('../uploads/' . $hall['image'])) {
-            unlink('../uploads/' . $hall['image']);
-        }
+        // Delete the picture file too (demo pictures are kept, see includes/auth.php)
+        delete_hall_picture($hall['image']);
         set_flash("The hall \"" . $hall['name'] . "\" was deleted.");
     } else {
         set_flash("Hall not found.", 'error');

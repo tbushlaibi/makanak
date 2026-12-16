@@ -53,6 +53,20 @@ function e($text) {
     return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+// Deletes a hall picture from the uploads folder.
+// The demo pictures (names starting with "seed_hall_") are never deleted,
+// so database/makanak.sql can always be imported again with its pictures.
+function delete_hall_picture($file_name) {
+    $file_name = basename((string)$file_name);   // never leave the uploads folder
+    if ($file_name == '' || strpos($file_name, 'seed_hall_') === 0) {
+        return;
+    }
+    $path = __DIR__ . '/../uploads/' . $file_name;
+    if (file_exists($path)) {
+        unlink($path);
+    }
+}
+
 // Saves a one-time message in the session, to show it after a redirect
 // Example:  set_flash("Hall saved.");  header("Location: dashboard.php");
 // $type is 'success' (green), 'warning' (yellow) or 'error' (red)

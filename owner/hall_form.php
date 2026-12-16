@@ -219,9 +219,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $stmt->execute([$name, $governorate, $area, $venue_type, $capacity, $price, $phone ?: null, $map_url ?: null, $description, $image, $status, $hall['id'], $owner_id]);
             $hall_id = $hall['id'];
 
-            // Delete the old picture file when it was replaced
-            if ($new_image && $hall['image'] && file_exists('../uploads/' . $hall['image'])) {
-                unlink('../uploads/' . $hall['image']);
+            // Delete the old picture file when it was replaced (demo pictures are kept)
+            if ($new_image) {
+                delete_hall_picture($hall['image']);
             }
             set_flash($status == 'pending' && $hall['status'] == 'rejected'
                 ? "Hall updated and sent to the admin for review again."

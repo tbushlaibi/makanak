@@ -21,4 +21,4 @@ They are used only for this course project and are not our own work. The prices,
 
 - Bahrain Limo Hall (3), Ebrahim Kanoo (5) and West Riffa (10): the listings had no clean interior photo without people, so an outside picture of the building is used.
 - Sabika Al-Ansari (7) and Al Hassan (8): the original photos were tall (portrait), so they were cropped to a landscape shape. For hall 7 the crop also leaves out a person standing at the side.
-- If you delete or replace one of these halls while testing, the picture file is deleted too. Get it back with `git checkout -- uploads`.
+- Deleting a hall, deleting its owner or replacing its picture never deletes a `seed_hall_...` file (see `delete_hall_picture()` in `includes/auth.php`), so `database/makanak.sql` can always be imported again with all its pictures. Pictures uploaded by owners are still deleted as before.

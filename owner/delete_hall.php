@@ -27,10 +27,9 @@ if (!$hall) {
 $stmt = $conn->prepare("DELETE FROM halls WHERE id = ? AND owner_id = ?");
 $stmt->execute([$hall['id'], $_SESSION['user_id']]);
 
-// Delete the picture file from the uploads folder
-if ($hall['image'] && file_exists('../uploads/' . $hall['image'])) {
-    unlink('../uploads/' . $hall['image']);
-}
+// Delete the picture file from the uploads folder.
+// Demo pictures (seed_hall_...) stay on disk, see includes/auth.php
+delete_hall_picture($hall['image']);
 
 set_flash("The hall \"" . $hall['name'] . "\" was deleted.");
 header("Location: dashboard.php");
