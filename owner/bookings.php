@@ -129,7 +129,7 @@ include '../includes/header.php';
                 <td><?= e($b['occasion_name']) ?></td>
                 <td><?= (int)$b['guests'] ?></td>
                 <td><?= number_format($b['total_price'], 3) ?></td>
-                <td><?= e($b['notes']) ?></td>
+                <td class="notes"><?= e($b['notes']) ?></td>
                 <td><span class="badge badge-<?= e($b['status']) ?>"><?= e($b['status']) ?></span></td>
                 <td>
                     <?php if ($b['status'] == 'pending'): ?>

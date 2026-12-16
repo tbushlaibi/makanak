@@ -1063,6 +1063,19 @@ td a {
     font-weight: 500;
 }
 
+/* Short values (dates, prices, names) stay on one line; the table scrolls
+   inside .table-wrap if it is too wide. Only the first column (usually the
+   hall name) and notes may wrap. */
+table:not(.calendar) td {
+    white-space: nowrap;
+}
+
+table:not(.calendar) td:first-child,
+table:not(.calendar) td.notes {
+    white-space: normal;
+    min-width: 180px;
+}
+
 /* Desktop: keep the buttons of one row on one line */
 @media only screen and (min-width: 769px) {
     td .actions {
@@ -1072,11 +1085,18 @@ td a {
 
 @media only screen and (max-width: 480px) {
     .stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 12px;
     }
     .stat {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
         padding: 16px;
+    }
+    .stat-icon {
+        width: 40px;
+        height: 40px;
     }
     .filter-bar {
         padding: 16px;
