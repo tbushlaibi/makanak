@@ -34,15 +34,17 @@ function e($text) {
 
 // Saves a one-time message in the session, to show it after a redirect
 // Example:  set_flash("Hall saved.");  header("Location: dashboard.php");
-function set_flash($text) {
-    $_SESSION['flash'] = $text;
+// $type is 'success' (green) or 'error' (red)
+function set_flash($text, $type = 'success') {
+    $_SESSION['flash'] = ['text' => $text, 'type' => $type];
 }
 
 // Prints the saved message (if there is one) and then removes it,
 // so it only appears once
 function show_flash() {
     if (isset($_SESSION['flash'])) {
-        echo '<div class="alert alert-success">' . e($_SESSION['flash']) . '</div>';
+        $type = $_SESSION['flash']['type'] == 'error' ? 'alert-error' : 'alert-success';
+        echo '<div class="alert ' . $type . '">' . e($_SESSION['flash']['text']) . '</div>';
         unset($_SESSION['flash']);
     }
 }
