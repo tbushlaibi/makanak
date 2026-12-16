@@ -195,7 +195,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
 $page_title = $hall['name'];
 include 'includes/header.php';
 ?>
-<p><a href="index.php">&larr; Back to all halls</a></p>
+<p class="back-link"><a href="index.php">&larr; Back to all halls</a></p>
 
 <?php if ($hall['status'] != 'approved'): ?>
     <div class="alert alert-warning">
@@ -203,144 +203,151 @@ include 'includes/header.php';
     </div>
 <?php endif; ?>
 
-<section class="hall-detail">
-    <div class="hall-image">
-        <img src="<?= $hall['image'] ? 'uploads/' . e($hall['image']) : 'img/placeholder.svg' ?>" alt="<?= e($hall['name']) ?>">
-    </div>
-    <div class="hall-info">
-        <h1><?= e($hall['name']) ?></h1>
+<div class="hall-photo">
+    <img src="<?= $hall['image'] ? 'uploads/' . e($hall['image']) : 'img/placeholder.svg' ?>" alt="<?= e($hall['name']) ?>" width="1200" height="900">
+</div>
+
+<div class="hall-layout">
+    <!-- Left column: details and calendar -->
+    <div class="hall-main">
         <span class="badge badge-venue"><?= e($hall['venue_type']) ?></span>
-        <p class="muted"><?= e($hall['area']) ?>, <?= e($hall['governorate']) ?> Governorate</p>
-        <p>Up to <strong><?= (int)$hall['capacity'] ?></strong> guests</p>
-        <p class="price"><?= number_format($hall['price'], 3) ?> BHD per slot (Morning or Evening)</p>
-        <p>Full day: <strong><?= number_format($full_day_price, 3) ?> BHD</strong> (<?= FULL_DAY_MULTIPLIER ?>&times; price)</p>
-        <p><?= nl2br(e($hall['description'])) ?></p>
+        <h1><?= e($hall['name']) ?></h1>
+        <p class="meta"><?= icon('location') ?> <?= e($hall['area']) ?>, <?= e($hall['governorate']) ?> Governorate</p>
+        <p class="meta"><?= icon('people') ?> Up to <?= (int)$hall['capacity'] ?> guests</p>
 
-        <strong>Facilities</strong>
-        <ul>
-            <?php foreach ($facilities as $f): ?>
-                <li><?= e($f['name']) ?></li>
-            <?php endforeach; ?>
-            <?php if (count($facilities) == 0): ?>
-                <li>None listed</li>
-            <?php endif; ?>
-        </ul>
+        <p class="hall-description"><?= nl2br(e($hall['description'])) ?></p>
 
-        <strong>Suitable for</strong>
-        <ul>
+        <h2>Facilities</h2>
+        <?php if (count($facilities) == 0): ?>
+            <p class="muted">No facilities listed.</p>
+        <?php else: ?>
+            <ul class="chips">
+                <?php foreach ($facilities as $f): ?>
+                    <li><?= facility_icon($f['name']) ?> <?= e($f['name']) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+
+        <h2>Suitable for</h2>
+        <ul class="chips chips-plain">
             <?php foreach ($occasions as $o): ?>
                 <li><?= e($o['name']) ?></li>
             <?php endforeach; ?>
         </ul>
+
+        <!-- Availability calendar (one month) -->
+        <section class="calendar-box">
+            <div class="calendar-nav">
+                <?php if ($month > date('Y-m')): ?>
+                    <a class="month-btn" href="hall.php?id=<?= (int)$hall['id'] ?>&month=<?= $prev_month ?>" aria-label="Previous month">&lsaquo;</a>
+                <?php else: ?>
+                    <span class="month-btn disabled" aria-hidden="true">&lsaquo;</span>
+                <?php endif; ?>
+                <h2><?= date('F Y', $first_day) ?></h2>
+                <a class="month-btn" href="hall.php?id=<?= (int)$hall['id'] ?>&month=<?= $next_month ?>" aria-label="Next month">&rsaquo;</a>
+            </div>
+
+            <div class="table-wrap">
+            <table class="calendar">
+                <thead>
+                    <tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>
+                </thead>
+                <tbody>
+                <tr>
+                <?php
+                // Empty cells before the 1st day of the month
+                for ($i = 0; $i < $start_weekday; $i++) {
+                    echo '<td class="empty"></td>';
+                }
+
+                for ($day = 1; $day <= $days_in_month; $day++) {
+                    $date = $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT);
+
+                    if ($date <= $today) {
+                        // Past days (and today) cannot be booked
+                        echo '<td class="past"><span class="day-number">' . $day . '</span></td>';
+                    } elseif (in_array($date, $blocked)) {
+                        echo '<td class="blocked"><span class="day-number">' . $day . '</span><span class="slot closed">Closed</span></td>';
+                    } else {
+                        echo '<td><span class="day-number">' . $day . '</span>';
+                        if (isset($full_days[$date])) {
+                            // A Full Day booking: one bar for the whole day
+                            // (booked if any part of the day is accepted, otherwise pending)
+                            $state = in_array('booked', $slots[$date]) ? 'booked' : 'pending';
+                            echo '<span class="slot full ' . $state . '" title="Full day: ' . $state . '">Full day</span>';
+                        } else {
+                            // One line for each slot: free, pending or booked
+                            foreach (['Morning' => 'AM', 'Evening' => 'PM'] as $slot => $label) {
+                                $state = $slots[$date][$slot] ?? 'free';
+                                echo '<span class="slot ' . $state . '" title="' . $slot . ': ' . $state . '">' . $label . '</span>';
+                            }
+                        }
+                        echo '</td>';
+                    }
+
+                    // Start a new row after Saturday
+                    if (($start_weekday + $day) % 7 == 0 && $day != $days_in_month) {
+                        echo '</tr><tr>';
+                    }
+                }
+
+                // Empty cells after the last day
+                $remaining = (7 - ($start_weekday + $days_in_month) % 7) % 7;
+                for ($i = 0; $i < $remaining; $i++) {
+                    echo '<td class="empty"></td>';
+                }
+                ?>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+
+            <ul class="legend">
+                <li><span class="key free"></span> Free</li>
+                <li><span class="key pending"></span> Pending request</li>
+                <li><span class="key booked"></span> Booked</li>
+                <li><span class="key closed"></span> Closed by owner</li>
+                <li><span class="key past"></span> Past</li>
+            </ul>
+            <p class="legend-note">AM = Morning, PM = Evening, Full day = both slots.</p>
+        </section>
+    </div>
+
+    <!-- Right column: price, contact and booking form -->
+    <aside class="book-card">
+        <h2>Book this hall</h2>
+        <p class="book-price"><strong><?= number_format($hall['price'], 3) ?> BHD</strong> per slot (Morning or Evening)</p>
+        <p class="book-fullday">Full day: <strong><?= number_format($full_day_price, 3) ?> BHD</strong> (<?= FULL_DAY_MULTIPLIER ?>&times; price)</p>
 
         <div class="contact-links">
             <?php if ($hall['phone']): ?>
                 <!-- tel: links open the phone app on mobiles (spaces removed from the number) -->
                 <a class="btn btn-light btn-small" href="tel:<?= e(str_replace(' ', '', $hall['phone'])) ?>"><?= icon('phone') ?> <?= e($hall['phone']) ?></a>
             <?php else: ?>
-                <span class="muted"><?= icon('phone') ?> Phone not listed</span>
+                <span class="no-phone"><?= icon('phone') ?> Phone not listed</span>
             <?php endif; ?>
             <?php if ($hall['map_url']): ?>
                 <a class="btn btn-light btn-small" href="<?= e($hall['map_url']) ?>" target="_blank" rel="noopener"><?= icon('map') ?> View on Google Maps</a>
             <?php endif; ?>
         </div>
-    </div>
-</section>
-
-<section class="hall-columns">
-    <!-- Availability calendar (one month) -->
-    <div class="calendar-box">
-        <div class="calendar-nav">
-            <?php if ($month > date('Y-m')): ?>
-                <a class="btn btn-light btn-small" href="hall.php?id=<?= (int)$hall['id'] ?>&month=<?= $prev_month ?>">&larr; Previous</a>
-            <?php else: ?>
-                <span></span>
-            <?php endif; ?>
-            <h2><?= date('F Y', $first_day) ?></h2>
-            <a class="btn btn-light btn-small" href="hall.php?id=<?= (int)$hall['id'] ?>&month=<?= $next_month ?>">Next &rarr;</a>
-        </div>
-
-        <div class="table-wrap">
-        <table class="calendar">
-            <thead>
-                <tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>
-            </thead>
-            <tbody>
-            <tr>
-            <?php
-            // Empty cells before the 1st day of the month
-            for ($i = 0; $i < $start_weekday; $i++) {
-                echo '<td class="empty"></td>';
-            }
-
-            for ($day = 1; $day <= $days_in_month; $day++) {
-                $date = $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT);
-
-                if ($date <= $today) {
-                    // Past days (and today) cannot be booked
-                    echo '<td class="past"><span class="day-number">' . $day . '</span></td>';
-                } elseif (in_array($date, $blocked)) {
-                    echo '<td class="blocked"><span class="day-number">' . $day . '</span>Closed</td>';
-                } else {
-                    echo '<td><span class="day-number">' . $day . '</span>';
-                    if (isset($full_days[$date])) {
-                        // A Full Day booking: one bar for the whole day
-                        // (booked if any part of the day is accepted, otherwise pending)
-                        $state = in_array('booked', $slots[$date]) ? 'booked' : 'pending';
-                        echo '<span class="slot full ' . $state . '" title="Full day: ' . $state . '">Full day</span>';
-                    } else {
-                        // One line for each slot: free, pending or booked
-                        foreach (['Morning' => 'AM', 'Evening' => 'PM'] as $slot => $label) {
-                            $state = $slots[$date][$slot] ?? 'free';
-                            echo '<span class="slot ' . $state . '" title="' . $slot . ': ' . $state . '">' . $label . '</span>';
-                        }
-                    }
-                    echo '</td>';
-                }
-
-                // Start a new row after Saturday
-                if (($start_weekday + $day) % 7 == 0 && $day != $days_in_month) {
-                    echo '</tr><tr>';
-                }
-            }
-
-            // Empty cells after the last day
-            $remaining = (7 - ($start_weekday + $days_in_month) % 7) % 7;
-            for ($i = 0; $i < $remaining; $i++) {
-                echo '<td class="empty"></td>';
-            }
-            ?>
-            </tr>
-            </tbody>
-        </table>
-        </div>
-
-        <div class="legend">
-            <span class="free">Free</span>
-            <span class="pending">Pending request</span>
-            <span class="booked">Booked</span>
-            <span class="blocked-key">Closed by owner</span>
-            <span class="past-key">Past</span>
-            <span>AM = Morning, PM = Evening, Full day = both slots</span>
-        </div>
-    </div>
-
-    <!-- Booking form -->
-    <div class="form-box">
-        <h2>Book this hall</h2>
 
         <?php if (!$can_book): ?>
-            <?php if ($hall['status'] != 'approved'): ?>
-                <p>This hall cannot be booked until it is approved.</p>
-            <?php else: ?>
-                <p><a href="login.php">Log in as a customer to book</a> this hall.</p>
-            <?php endif; ?>
+            <div class="book-note">
+                <?php if ($hall['status'] != 'approved'): ?>
+                    <p>This hall cannot be booked until it is approved.</p>
+                <?php elseif (is_logged_in()): ?>
+                    <p>Only customer accounts can send booking requests.</p>
+                <?php else: ?>
+                    <p>Log in with a customer account to send a booking request.</p>
+                    <a class="btn" href="login.php">Log in to book</a>
+                <?php endif; ?>
+            </div>
         <?php else: ?>
             <?php if ($message): ?>
                 <div class="alert alert-error"><?= $message ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="" id="booking-form" class="validate-form" novalidate
+            <form method="POST" action="" id="booking-form" class="validate-form stack-form" novalidate
                   data-hall-id="<?= (int)$hall['id'] ?>"
                   data-price="<?= e($hall['price']) ?>"
                   data-multiplier="<?= FULL_DAY_MULTIPLIER ?>">
@@ -378,8 +385,8 @@ include 'includes/header.php';
                 <button type="submit" class="btn" id="booking-submit">Send booking request</button>
             </form>
         <?php endif; ?>
-    </div>
-</section>
+    </aside>
+</div>
 
 <script src="js/booking.js"></script>
 <?php include 'includes/footer.php'; ?>

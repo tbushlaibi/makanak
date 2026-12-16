@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Show a short message under the date field
     function showMessage(text, isError) {
         messageDiv.textContent = text;
-        messageDiv.style.color = isError ? '#c0392b' : '#1e5e24';
+        messageDiv.className = isError ? 'availability-error' : 'availability-ok';   // colours are in style.css
     }
 
     // Enable all slots and the submit button again

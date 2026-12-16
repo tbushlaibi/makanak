@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (field.minLength > 0 && field.value.length < field.minLength) {
                     error = 'Must be at least ' + field.minLength + ' characters.';
                 } else if (field.pattern && field.value && !new RegExp('^' + field.pattern + '$').test(field.value)) {
-                    error = 'Wrong format.';
+                    error = field.title || 'Wrong format.';   // the title says what is expected
                 } else if (field.dataset.match) {
                     const other = document.getElementById(field.dataset.match);
                     if (other && other.value !== field.value) {

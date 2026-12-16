@@ -114,7 +114,7 @@ include 'includes/header.php';
         <input type="text" id="full_name" name="full_name" value="<?= e($full_name) ?>" maxlength="100" required>
 
         <label for="phone">Phone (8 digits)</label>
-        <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" pattern="[0-9]{8}" required>
+        <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" pattern="[0-9]{8}" title="Enter 8 digits, for example 33123456." required>
 
         <button type="submit" name="save_details" class="btn">Save details</button>
     </form>

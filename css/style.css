@@ -757,88 +757,162 @@ textarea:focus-visible {
 }
 
 /* ==========================================================
-   FORMS (restyled in the next step)
+   FORMS: login, register, profile, hall form, booking form
    ========================================================== */
-/* ---------- Forms ---------- */
 .form-box {
-    max-width: 420px;
+    max-width: 460px;
     margin: 0 auto;
-    padding: 24px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 32px;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
-.form-box label {
+/* Wider box for the hall form and the profile page */
+.form-box.wide {
+    max-width: 720px;
+}
+
+.form-box h1 {
+    font-size: 28px;
+}
+
+.form-box h2 {
+    margin-top: 32px;
+    font-size: 20px;
+}
+
+/* Every label sits above its field */
+.form-box label,
+.stack-form label {
     display: block;
-    margin-top: 12px;
-    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--c-brown);
 }
 
 .form-box input,
 .form-box select,
-.form-box textarea {
+.form-box textarea,
+.stack-form input,
+.stack-form select,
+.stack-form textarea {
+    display: block;
     width: 100%;
-    padding: 10px;
-    margin-top: 4px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
+    min-height: var(--control-h);
+    padding: 8px 12px;
+    border: 1px solid #cfc6b9;
+    border-radius: var(--radius-s);
+    background-color: var(--c-white);
+    color: var(--c-ink);
     font-family: inherit;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-box .btn {
+.form-box textarea,
+.stack-form textarea {
+    resize: vertical;
+}
+
+/* Focus: a gold ring around the field */
+.form-box input:focus,
+.form-box select:focus,
+.form-box textarea:focus,
+.stack-form input:focus,
+.stack-form select:focus,
+.stack-form textarea:focus,
+.field input:focus,
+.field select:focus,
+.filter-bar input:focus,
+.filter-bar select:focus {
+    border-color: var(--c-primary);
+    box-shadow: 0 0 0 3px rgba(217, 168, 69, 0.35);
+    outline: none;
+}
+
+/* Read-only fields (profile page) look disabled */
+.form-box input[readonly] {
+    background-color: var(--c-page);
+    color: var(--c-muted);
+}
+
+.form-box .btn,
+.stack-form .btn {
     width: 100%;
-    margin-top: 20px;
+    margin-top: 24px;
 }
 
-.field-error {
-    border-color: #c0392b !important;
+.form-box p {
+    margin-top: 16px;
+}
+
+/* Errors from js/main.js: red border and a message under the field */
+.field-error,
+.form-box .field-error,
+.stack-form .field-error {
+    border-color: #b3261e;
+    background-color: #fffafa;
 }
 
 .error-text {
-    color: #c0392b;
-    font-size: 13px;
-}
-
-/* Wider form box for the hall form and profile page */
-.form-box.wide {
-    max-width: 700px;
-}
-
-.form-box h2 {
-    margin-top: 28px;
-    font-size: 20px;
+    margin-top: 4px;
+    color: #b3261e;
+    font-size: 14px;
 }
 
 /* Group of checkboxes (facilities, occasions) */
 .check-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin-top: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-s);
 }
 
-.check-list label,
 .form-box .check-list label {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 0;
-    font-weight: normal;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 0;
+    font-weight: 400;
+    color: var(--c-ink);
+    cursor: pointer;
 }
 
 .form-box .check-list input {
-    width: auto;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
     margin: 0;
+    accent-color: var(--c-primary);
 }
 
 /* Current picture preview in the hall form */
 .current-image {
     display: block;
-    max-width: 200px;
-    margin-top: 6px;
-    border-radius: 6px;
+    max-width: 240px;
+    margin: 4px 0 8px;
+    border-radius: var(--radius-s);
+}
+
+/* The picture field: no fixed height, so the file button fits */
+.form-box input[type="file"] {
+    padding: 8px;
+}
+
+@media only screen and (max-width: 480px) {
+    .form-box {
+        padding: 20px 16px;
+    }
+    .check-list {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Admin search bars */
@@ -940,126 +1014,143 @@ th {
     color: #8a5a1f;
 }
 
-/* ---------- Hall details page (two columns) ---------- */
-.hall-detail {
-    display: flex;
-    gap: 24px;
-    margin-bottom: 24px;
+/* ==========================================================
+   HALL PAGE: photo, details, booking card, calendar
+   ========================================================== */
+.back-link {
+    margin-bottom: 16px;
 }
 
-.hall-detail .hall-image {
-    flex: 1 1 50%;
+.hall-photo {
+    margin-bottom: 32px;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    background-color: var(--c-sand);
 }
 
-.hall-detail .hall-image img {
-    width: 100%;
-    max-height: 360px;
-    object-fit: cover;
-    border-radius: 8px;
-    background-color: #e9e2d6;
-}
-
-.hall-detail .hall-info {
-    flex: 1 1 50%;
-    padding: 16px;
-    background-color: #fff;
-    border-radius: 8px;
-}
-
-.hall-info h1 {
-    margin-top: 0;
-}
-
-.hall-info ul {
-    margin: 4px 0 12px;
-    padding-left: 20px;
-}
-
-/* Calendar + booking form side by side */
-.hall-columns {
-    display: flex;
-    gap: 24px;
-    align-items: flex-start;
-}
-
-.hall-columns .calendar-box {
-    flex: 1 1 60%;
-    min-width: 0;
-}
-
-.hall-columns .form-box {
-    flex: 1 1 40%;
-    margin: 0;
-}
-
-/* ---------- Availability calendar ---------- */
-.calendar-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.calendar-nav h2 {
-    margin: 0;
-    font-size: 20px;
-}
-
-.calendar {
-    table-layout: fixed;
-}
-
-.calendar th,
-.calendar td {
-    padding: 4px;
-    text-align: center;
-    vertical-align: top;
-    border: 1px solid #eee;
-}
-
-.calendar td {
-    height: 64px;
-    font-size: 12px;
-}
-
-.calendar .day-number {
+.hall-photo img {
     display: block;
-    font-weight: bold;
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+}
+
+/* Two columns on desktop: details left, booking card right */
+.hall-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 40px;
+    align-items: start;
+}
+
+.hall-main h1 {
+    margin: 8px 0 8px;
+}
+
+.hall-description {
+    max-width: 68ch;
+    margin-top: 16px;
+}
+
+/* Facilities and occasions as small chips */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background-color: var(--c-white);
+    font-size: 15px;
+}
+
+.chips .icon {
+    color: var(--c-primary);
+}
+
+.chips-plain li {
+    background-color: var(--c-sand);
+    border-color: var(--c-sand);
+}
+
+/* Booking card in the right column */
+.book-card {
+    padding: 24px;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-top: 4px solid var(--c-gold);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.book-card h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.book-price {
+    margin-bottom: 4px;
+    color: var(--c-muted);
+}
+
+.book-price strong {
+    display: block;
+    color: var(--c-primary);
+    font-size: 26px;
+    font-weight: 600;
+}
+
+.book-fullday {
+    color: var(--c-muted);
+}
+
+.book-fullday strong {
+    color: var(--c-ink);
+}
+
+/* Phone and Google Maps: two small secondary buttons */
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 20px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--c-line);
+}
+
+.no-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--control-h-small);
+    color: var(--c-muted);
     font-size: 14px;
 }
 
-.calendar .slot {
-    display: block;
-    margin-top: 2px;
-    border-radius: 4px;
+.book-note {
+    margin-top: 16px;
 }
 
-.calendar .free,    .legend .free    { background-color: #e8f5e9; }
-.calendar .pending, .legend .pending { background-color: #fff3cd; }
-.calendar .booked,  .legend .booked  { background-color: #f8c9c4; }
-.calendar td.blocked { background-color: #ddd; color: #555; }
-.calendar td.past    { opacity: 0.4; }
-.calendar td.empty   { background-color: transparent; border: none; }
-
-.legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 13px;
+.book-note .btn {
+    width: 100%;
 }
 
-.legend span {
-    padding: 2px 8px;
-    border-radius: 4px;
-}
-
-.legend .past-key {
-    background-color: #fff;
-    opacity: 0.5;
-}
-
-.legend .blocked-key {
-    background-color: #ddd;
+.total-price {
+    margin: 20px 0 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-s);
+    background-color: var(--c-sand);
+    font-weight: 600;
+    color: var(--c-brown);
 }
 
 /* Message under the date field (filled by js/booking.js) */
@@ -1068,23 +1159,197 @@ th {
     font-size: 14px;
 }
 
-/* Hall page on small screens (restyled in the next step) */
-@media only screen and (max-width: 768px) {
-    .hall-detail,
-    .hall-columns {
-        flex-direction: column;
-    }
-}
-@media only screen and (max-width: 480px) {
-    .calendar td { height: 52px; font-size: 10px; }
-    .calendar th, .calendar td { padding: 2px; }
-    .calendar .day-number { font-size: 12px; }
+.availability-ok    { color: var(--c-free-ink); }
+.availability-error { color: #b3261e; }
+
+/* ---------- Availability calendar ---------- */
+.calendar-box {
+    margin-top: 40px;
 }
 
-/* Hall phone and Google Maps buttons */
-.icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex-shrink: 0; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
-.contact-links .btn, .contact-links span { display: inline-flex; align-items: center; gap: 6px; }
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.calendar-nav h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+/* Round previous / next month buttons */
+.month-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--c-line);
+    border-radius: 50%;
+    background-color: var(--c-white);
+    color: var(--c-brown);
+    font-size: 24px;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.month-btn:hover {
+    background-color: var(--c-sand);
+    color: var(--c-brown);
+}
+
+.month-btn.disabled {
+    opacity: 0.35;
+}
+
+.calendar {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    margin: 0;
+    background: none;
+}
+
+.calendar th {
+    padding: 4px 0;
+    background: none;
+    color: var(--c-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    border: none;
+}
+
+.calendar td {
+    height: 72px;
+    padding: 4px;
+    vertical-align: top;
+    text-align: center;
+    background-color: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-s);
+    font-size: 12px;
+}
+
+.calendar .day-number {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: left;
+    padding-left: 2px;
+}
+
+.calendar .slot {
+    display: block;
+    margin-top: 2px;
+    padding: 1px 0;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* The same colours are used in the calendar and its legend */
+.calendar .free,    .legend .free    { background-color: var(--c-free);    color: var(--c-free-ink); }
+.calendar .pending, .legend .pending { background-color: var(--c-pending); color: var(--c-pending-ink); }
+.calendar .booked,  .legend .booked  { background-color: var(--c-booked);  color: var(--c-booked-ink); }
+.calendar .closed,  .legend .closed  { background-color: var(--c-closed);  color: var(--c-closed-ink); }
+
+/* Full day bar is a little taller, as it fills both slots */
+.calendar .slot.full {
+    padding: 8px 0;
+}
+
+.calendar td.blocked {
+    background-color: #f1eee9;
+}
+
+.calendar td.past {
+    background-color: transparent;
+    color: #b5aca2;
+    border-style: dashed;
+}
+
+.legend .past {
+    border: 1px dashed #b5aca2;
+}
+
+.calendar td.empty {
+    background-color: transparent;
+    border: none;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 16px 0 4px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend .key {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.legend-note {
+    font-size: 14px;
+    color: var(--c-muted);
+}
+
+/* Tablet and mobile: one column, booking card under the details */
+@media only screen and (max-width: 768px) {
+    .hall-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    .hall-photo img {
+        height: 320px;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .hall-photo {
+        margin-bottom: 20px;
+        border-radius: var(--radius);
+    }
+    .hall-photo img {
+        height: 220px;
+    }
+    .book-card {
+        padding: 20px 16px;
+    }
+    .calendar {
+        border-spacing: 2px;
+    }
+    .calendar td {
+        height: 56px;
+        padding: 2px;
+        font-size: 10px;
+    }
+    .calendar .day-number {
+        font-size: 12px;
+    }
+    .calendar th {
+        font-size: 11px;
+    }
+    .calendar .slot.full {
+        padding: 4px 0;
+    }
+}
 
 /* ==========================================================
    FOOTER

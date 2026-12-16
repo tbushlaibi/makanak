@@ -79,7 +79,7 @@ include 'includes/header.php';
         <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
 
         <label for="phone">Phone (8 digits)</label>
-        <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" pattern="[0-9]{8}" required>
+        <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" pattern="[0-9]{8}" title="Enter 8 digits, for example 33123456." required>
 
         <label for="password">Password (at least 8 characters)</label>
         <input type="password" id="password" name="password" minlength="8" required>
