@@ -4,18 +4,25 @@ include '../includes/connect.php';
 include '../includes/auth.php';
 require_role(['owner']);
 
-// The owner's halls
-$stmt = $conn->prepare("SELECT * FROM halls WHERE owner_id = ? ORDER BY created_at DESC");
+// The owner's halls, with the number of pending requests for each hall.
+// LEFT JOIN keeps halls that have no requests (their count is 0).
+$stmt = $conn->prepare("SELECT halls.*, COUNT(bookings.id) AS pending_count
+                        FROM halls
+                        LEFT JOIN bookings ON bookings.hall_id = halls.id AND bookings.status = 'pending'
+                        WHERE halls.owner_id = ?
+                        GROUP BY halls.id
+                        ORDER BY halls.created_at DESC");
 $stmt->execute([$_SESSION['user_id']]);
 $halls = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Booking requests waiting for a decision
+// Booking requests waiting for a decision (the newest 10, the rest are on bookings.php)
 $stmt = $conn->prepare("SELECT bookings.*, halls.name AS hall_name, users.full_name AS customer_name
                         FROM bookings
                         INNER JOIN halls ON bookings.hall_id = halls.id
                         INNER JOIN users ON bookings.customer_id = users.id
                         WHERE halls.owner_id = ? AND bookings.status = 'pending'
-                        ORDER BY bookings.event_date");
+                        ORDER BY bookings.event_date
+                        LIMIT 10");
 $stmt->execute([$_SESSION['user_id']]);
 $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -23,27 +30,50 @@ $page_title = "My Halls";
 include '../includes/header.php';
 ?>
 <h1>My Halls</h1>
-<!-- hall_form.php (add / edit a hall) is the next page to build -->
+<?php show_flash(); ?>
 <p><a class="btn" href="hall_form.php">Add a new hall</a></p>
 
-<div class="table-wrap">
-<table>
-    <thead>
-        <tr><th>Name</th><th>Area</th><th>Capacity</th><th>Price (BHD)</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-    <?php foreach ($halls as $h): ?>
-        <tr>
-            <td><?= e($h['name']) ?></td>
-            <td><?= e($h['area']) ?></td>
-            <td><?= (int)$h['capacity'] ?></td>
-            <td><?= number_format($h['price'], 3) ?></td>
-            <td><span class="badge badge-<?= e($h['status']) ?>"><?= e($h['status']) ?></span></td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
-</div>
+<?php if (count($halls) == 0): ?>
+    <p>You have not added any halls yet.</p>
+<?php else: ?>
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Area</th><th>Capacity</th><th>Price (BHD)</th><th>Status</th><th>Pending requests</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        <?php foreach ($halls as $h): ?>
+            <tr>
+                <td><?= e($h['name']) ?></td>
+                <td><?= e($h['area']) ?></td>
+                <td><?= (int)$h['capacity'] ?></td>
+                <td><?= number_format($h['price'], 3) ?></td>
+                <td><span class="badge badge-<?= e($h['status']) ?>"><?= e($h['status']) ?></span></td>
+                <td>
+                    <?php if ($h['pending_count'] > 0): ?>
+                        <a href="bookings.php?status=pending"><?= (int)$h['pending_count'] ?> waiting</a>
+                    <?php else: ?>
+                        0
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-light btn-small" href="../hall.php?id=<?= (int)$h['id'] ?>">View</a>
+                        <a class="btn btn-light btn-small" href="hall_form.php?id=<?= (int)$h['id'] ?>">Edit</a>
+                        <a class="btn btn-light btn-small" href="blocked_dates.php?hall_id=<?= (int)$h['id'] ?>">Blocked dates</a>
+                        <form method="POST" action="delete_hall.php" class="inline-form"
+                              onsubmit="return confirm('Delete this hall? All its bookings will be deleted too.');">
+                            <input type="hidden" name="id" value="<?= (int)$h['id'] ?>">
+                            <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+<?php endif; ?>
 
 <h2>Booking requests</h2>
 <?php if (count($requests) == 0): ?>
@@ -68,4 +98,5 @@ include '../includes/header.php';
     </table>
     </div>
 <?php endif; ?>
+<p><a class="btn btn-light" href="bookings.php">Accept or reject requests &rarr;</a></p>
 <?php include '../includes/footer.php'; ?>
